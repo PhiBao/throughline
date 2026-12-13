@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" role="img" aria-labelledby="life-title life-desc">
+  <title id="life-title">Memory lifecycle</title>
+  <desc id="life-desc">An agent proposes a memory. It is stored privately. The advisor decides: share with the team promotes it to collective memory, keep leaves it private, discard deletes it. Separately, the advisor publishes a client summary to the client shared datapack that the client view can read.</desc>
+  <rect width="1000" height="440" fill="#F5F0E6"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1E4B3A"/>
+    </marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#A9670E"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="42" font-family="Georgia, serif" font-size="22" fill="#211C15">What happens to a memory</text>
+  <text x="40" y="62" font-family="ui-monospace, monospace" font-size="10.5" fill="#6E6557">EVERY STEP IS A MEKO CONVERSATION WITH REASONING AND TOKEN USAGE</text>
+
+  <!-- proposal -->
+  <rect x="40" y="120" width="180" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+  <text x="54" y="144" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Agent proposes</text>
+  <text x="54" y="162" font-family="ui-monospace, monospace" font-size="10" fill="#6E6557">memory_add · quote checked</text>
+
+  <line x1="220" y1="148" x2="270" y2="148" stroke="#1E4B3A" stroke-width="1.4" marker-end="url(#a)"/>
+
+  <!-- private -->
+  <rect x="270" y="120" width="170" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+  <text x="284" y="144" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Private memory</text>
+  <text x="284" y="162" font-family="ui-monospace, monospace" font-size="10" fill="#6E6557">● only your agents read it</text>
+
+  <line x1="440" y1="148" x2="490" y2="148" stroke="#1E4B3A" stroke-width="1.4" marker-end="url(#a)"/>
+
+  <!-- decision -->
+  <rect x="490" y="112" width="150" height="72" fill="#143328"/>
+  <text x="504" y="140" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#F5F0E6">Advisor decides</text>
+  <text x="504" y="158" font-family="ui-monospace, monospace" font-size="10" fill="#C9C0A8">a human, always</text>
+  <text x="504" y="174" font-family="ui-monospace, monospace" font-size="10" fill="#C9C0A8">no auto-promotion</text>
+
+  <!-- share -->
+  <line x1="640" y1="132" x2="700" y2="86" stroke="#1E4B3A" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="700" y="52" width="260" height="64" fill="#FBF8F1" stroke="#1E4B3A"/>
+  <text x="714" y="76" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Share with team → Collective memory</text>
+  <text x="714" y="94" font-family="ui-monospace, monospace" font-size="10" fill="#1E4B3A">memory_promote · every member's agents can search it</text>
+
+  <!-- keep -->
+  <line x1="640" y1="148" x2="700" y2="148" stroke="#1E4B3A" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="700" y="120" width="260" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+  <text x="714" y="144" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Keep private</text>
+  <text x="714" y="162" font-family="ui-monospace, monospace" font-size="10" fill="#6E6557">stays in your private store</text>
+
+  <!-- discard -->
+  <line x1="640" y1="166" x2="700" y2="212" stroke="#8A3B2E" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="700" y="188" width="260" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+  <text x="714" y="212" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Discard</text>
+  <text x="714" y="230" font-family="ui-monospace, monospace" font-size="10" fill="#8A3B2E">deleted from the datapack</text>
+
+  <!-- client lane -->
+  <line x1="40" y1="300" x2="960" y2="300" stroke="#DDD4C3"/>
+  <text x="40" y="290" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1" fill="#A9670E">SEPARATE, DELIBERATE DECISION</text>
+
+  <rect x="40" y="326" width="220" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+  <text x="54" y="350" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Advisor drafts a summary</text>
+  <text x="54" y="368" font-family="ui-monospace, monospace" font-size="10" fill="#6E6557">from shared memory only</text>
+
+  <line x1="260" y1="354" x2="310" y2="354" stroke="#A9670E" stroke-width="1.4" marker-end="url(#aa)"/>
+
+  <rect x="310" y="326" width="220" height="56" fill="#FBF8F1" stroke="#A9670E"/>
+  <text x="324" y="350" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Publish to the client</text>
+  <text x="324" y="368" font-family="ui-monospace, monospace" font-size="10" fill="#A9670E">client-shared datapack</text>
+
+  <line x1="530" y1="354" x2="580" y2="354" stroke="#A9670E" stroke-width="1.4" marker-end="url(#aa)"/>
+
+  <rect x="580" y="326" width="220" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+  <text x="594" y="350" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Client view</text>
+  <text x="594" y="368" font-family="ui-monospace, monospace" font-size="10" fill="#6E6557">read-only · nothing else</text>
+
+  <text x="820" y="350" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">What the team knows</text>
+  <text x="820" y="366" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">is not what the client sees.</text>
+</svg>

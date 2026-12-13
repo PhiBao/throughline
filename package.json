@@ -16,7 +16,8 @@
     "seed": "tsx scripts/seed.ts",
     "measure": "tsx scripts/measure.ts",
     "verify:meko": "tsx scripts/verify-meko.ts",
-    "verify:llm": "tsx scripts/verify-llm.ts"
+    "verify:llm": "tsx scripts/verify-llm.ts",
+    "gap-demo": "tsx scripts/gap-demo.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

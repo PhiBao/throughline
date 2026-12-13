@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Throughline architecture</title>
+  <desc id="arch-desc">The Throughline app talks to Meko over MCP and REST. Meko holds firm knowledge, per-client working memory and a client-shared datapack on YugabyteDB. The client view can only read the shared datapack. The orchestrator also calls one language model.</desc>
+  <rect width="1000" height="600" fill="#F5F0E6"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1E4B3A"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#A9670E"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="44" font-family="Georgia, serif" font-size="24" fill="#211C15">Throughline</text>
+  <text x="40" y="66" font-family="ui-monospace, monospace" font-size="11" fill="#6E6557">ONE GOVERNED CONTEXT LAYER · THREE DATAPACK TIERS</text>
+
+  <!-- App region -->
+  <rect x="40" y="100" width="250" height="400" fill="none" stroke="#C4B8A2"/>
+  <text x="56" y="122" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1" fill="#6E6557">THROUGHLINE APP · NEXT.JS 16</text>
+  <g font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">
+    <rect x="56" y="136" width="218" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+    <text x="68" y="160">Browser UI</text>
+    <text x="68" y="178" font-size="10.5" fill="#6E6557">paper, thread, no chat shell</text>
+
+    <rect x="56" y="204" width="218" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+    <text x="68" y="228">Route handlers</text>
+    <text x="68" y="246" font-size="10.5" fill="#6E6557">role check before any call</text>
+
+    <rect x="56" y="272" width="218" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+    <text x="68" y="296">Agent orchestrator</text>
+    <text x="68" y="314" font-size="10.5" fill="#6E6557">4 specialists + coordinator</text>
+
+    <rect x="56" y="340" width="218" height="56" fill="#FBF8F1" stroke="#DDD4C3"/>
+    <text x="68" y="364">Plan engine</text>
+    <text x="68" y="382" font-size="10.5" fill="#6E6557">pure, deterministic numbers</text>
+
+    <rect x="56" y="408" width="218" height="44" fill="#FBF8F1" stroke="#DDD4C3"/>
+    <text x="68" y="435">Role matrix · 4 views x 3 tiers</text>
+  </g>
+  <text x="56" y="478" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">secrets stay here: Meko and model keys</text>
+
+  <!-- Meko region -->
+  <rect x="330" y="100" width="390" height="400" fill="none" stroke="#1E4B3A"/>
+  <text x="346" y="122" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1" fill="#1E4B3A">MEKO CONTEXT LAYER · MCP + REST</text>
+
+  <g font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">
+    <rect x="346" y="136" width="358" height="52" fill="#FBF8F1" stroke="#DDD4C3"/>
+    <text x="360" y="158">Firm knowledge</text>
+    <text x="360" y="174" font-size="10.5" fill="#6E6557">planning standards · compliance policy · read by every client agent</text>
+
+    <rect x="346" y="200" width="358" height="96" fill="#FBF8F1" stroke="#1E4B3A"/>
+    <text x="360" y="222">Client working memory</text>
+    <text x="360" y="240" font-size="10.5" fill="#6E6557">private memories (MCP) · promoted memories (REST)</text>
+    <text x="360" y="256" font-size="10.5" fill="#6E6557">conversations with reasoning · artifacts · the state ledger</text>
+    <text x="360" y="276" font-family="ui-monospace, monospace" font-size="10" fill="#1E4B3A">ONE PER CLIENT · advisor, associate, compliance</text>
+
+    <rect x="346" y="308" width="358" height="52" fill="#FBF8F1" stroke="#A9670E"/>
+    <text x="360" y="330">Client shared memory</text>
+    <text x="360" y="346" font-size="10.5" fill="#6E6557">published summaries and artifacts only</text>
+
+    <rect x="346" y="376" width="358" height="40" fill="#143328"/>
+    <text x="360" y="401" font-size="12" fill="#F5F0E6">YugabyteDB · SQL · vector · full-text · RAG</text>
+  </g>
+  <text x="346" y="444" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">one datapack is one governed, isolated context</text>
+  <text x="346" y="462" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">the app owns no database of its own</text>
+
+  <!-- LLM region -->
+  <rect x="760" y="100" width="200" height="140" fill="none" stroke="#C4B8A2"/>
+  <text x="776" y="122" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1" fill="#6E6557">MODEL</text>
+  <text x="776" y="148" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Nebius Token Factory</text>
+  <text x="776" y="168" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#6E6557">Qwen3-30B-A3B-Instruct</text>
+  <text x="776" y="186" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">reasons, never computes numbers</text>
+
+  <!-- Client view -->
+  <rect x="760" y="308" width="200" height="90" fill="#FBF8F1" stroke="#A9670E"/>
+  <text x="776" y="332" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#211C15">Client view</text>
+  <text x="776" y="350" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">read-only · no working memory</text>
+  <text x="776" y="366" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#6E6557">no internal signals, no scores</text>
+  <text x="776" y="386" font-family="ui-monospace, monospace" font-size="10" fill="#A9670E">REFUSED: ANY OTHER DATAPACK</text>
+
+  <!-- Arrows -->
+  <line x1="290" y1="232" x2="330" y2="232" stroke="#1E4B3A" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="296" y="222" font-family="ui-monospace, monospace" font-size="9.5" fill="#1E4B3A">MCP</text>
+  <line x1="290" y1="260" x2="330" y2="260" stroke="#1E4B3A" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="296" y="278" font-family="ui-monospace, monospace" font-size="9.5" fill="#1E4B3A">REST</text>
+
+  <line x1="290" y1="300" x2="760" y2="170" stroke="#1E4B3A" stroke-width="1.2" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
+  <text x="470" y="226" font-family="ui-monospace, monospace" font-size="9.5" fill="#1E4B3A">chat completions</text>
+
+  <line x1="704" y1="334" x2="760" y2="350" stroke="#A9670E" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+  <text x="706" y="330" font-family="ui-monospace, monospace" font-size="9.5" fill="#A9670E">reads only this</text>
+</svg>
