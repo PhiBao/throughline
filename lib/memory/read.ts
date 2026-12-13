@@ -1,5 +1,5 @@
 import { clientById } from "../data/fixtures";
-import { restListDatapacks, restListPromotedMemories } from "../meko/rest";
+import { restDescribeDatapack, restListDatapacks, restListPromotedMemories } from "../meko/rest";
 import { withMeko } from "../meko/transport";
 import { createConversation, listAllPrivateMemories, type MekoContext } from "../meko/tools";
 import { readState, type MemoryIndexEntry, type StateArtifact } from "./state";
@@ -13,6 +13,7 @@ export type Workspace = {
   state: StateArtifact | null;
   memories: MemoryIndexEntry[];
   sharedMemoryTexts: string[];
+  counts: { memory: number; collective: number; knowledge: number } | null;
 };
 
 export async function resolveDatapacks(clientId: string): Promise<DatapackIds> {
@@ -70,7 +71,15 @@ export async function readWorkspace(clientId: string): Promise<Workspace | null>
     ? (await restListPromotedMemories(datapacks.shared)).map((row) => row.data)
     : [];
 
-  return { client, datapacks, state, memories, sharedMemoryTexts };
+  const counts = datapacks.working
+    ? await restDescribeDatapack(datapacks.working).then((row) => ({
+        memory: row.memory_count,
+        collective: row.collective_memory_count,
+        knowledge: row.knowledge_count,
+      }))
+    : null;
+
+  return { client, datapacks, state, memories, sharedMemoryTexts, counts };
 }
 
 /** Reads only the client-visible datapack. Never touches working memory. */

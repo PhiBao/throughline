@@ -7,6 +7,9 @@ import { Tag } from "@/components/system/Tag";
 import { Timeline } from "@/components/story/Timeline";
 import { BriefPanel } from "@/components/brief/BriefPanel";
 import { PlanPanel } from "@/components/plan/PlanPanel";
+import { LedgerTable } from "@/components/audit/LedgerTable";
+import { RoleMatrix } from "@/components/audit/RoleMatrix";
+import { RunTraceList } from "@/components/audit/RunTraceList";
 import { AGENT_ROLES } from "@/lib/agents/roles";
 import { loadLatestBrief } from "@/lib/memory/briefs";
 import { isRole, ROLE_LABELS } from "@/lib/auth/roles";
@@ -99,6 +102,27 @@ export default async function ClientPage({
           agents={AGENT_ROLES.map((agent) => ({ id: agent.id, name: agent.name, remit: agent.remit }))}
           initialBrief={await loadLatestBrief(client.id)}
         />
+      ) : activeTab === "audit" ? (
+        <section className="mt-6 max-w-[900px] space-y-10">
+          <div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="micro text-ink-faint">Memory ledger</h2>
+              <p className="mono text-ink-faint">
+                collective {workspace.counts?.collective ?? 0} · private {workspace.counts?.memory ?? 0} · knowledge{" "}
+                {workspace.counts?.knowledge ?? 0}
+              </p>
+            </div>
+            <LedgerTable audit={workspace.state?.audit ?? []} proposals={workspace.state?.proposals ?? []} />
+          </div>
+          <div>
+            <h2 className="micro text-ink-faint">Who can see what</h2>
+            <RoleMatrix role={role} />
+          </div>
+          <div>
+            <h2 className="micro text-ink-faint">Agent runs</h2>
+            <RunTraceList runs={workspace.state?.briefs ?? []} />
+          </div>
+        </section>
       ) : activeTab === "plan" ? (
         <PlanPanel clientId={client.id} initialInputs={client.plan} />
       ) : activeTab === "story" ? (
