@@ -232,3 +232,24 @@ export async function trackTokens(
   });
   if (!result.ok) throw new Error(`track_token_usage failed: ${result.error?.code} ${result.error?.detail}`);
 }
+
+export async function listAllPrivateMemories(
+  client: Client,
+  ctx: MekoContext,
+): Promise<{ id: string; data: string }[]> {
+  const rows: { id: string; data: string }[] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const res = await callMeko<Record<string, unknown>>(client, "memory_get_all", {
+      ...contextArgs(ctx),
+      page,
+      page_size: 100,
+    });
+    const data = res.data as { memories?: { id: string; data: string }[]; total_pages?: number } | undefined;
+    rows.push(...(data?.memories ?? []));
+    totalPages = data?.total_pages ?? 1;
+    page += 1;
+  } while (page <= totalPages);
+  return rows;
+}

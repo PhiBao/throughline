@@ -57,6 +57,32 @@ export async function restCreateDatapack(name: string, description: string): Pro
   return json.data;
 }
 
+export type PromotedMemory = {
+  id: string;
+  conversation_id?: string;
+  agent_id?: string;
+  data: string;
+  created_at?: string;
+  promoted_to_kb_at?: string;
+};
+
+export async function restListPromotedMemories(datapackId: string): Promise<PromotedMemory[]> {
+  const rows: PromotedMemory[] = [];
+  for (let page = 1; page < 50; page++) {
+    const json = await request<{ data?: { promoted_memories?: PromotedMemory[]; total?: number } }>(
+      `/promoted-memories?datapack_id=${datapackId}&page=${page}&page_size=100`,
+    );
+    const batch = json.data?.promoted_memories ?? [];
+    rows.push(...batch);
+    if (!batch.length || rows.length >= (json.data?.total ?? 0)) break;
+  }
+  return rows;
+}
+
+export async function restDeletePromotedMemory(datapackId: string, memoryId: string): Promise<void> {
+  await request(`/promoted-memories/${memoryId}?datapack_id=${datapackId}`, { method: "DELETE" });
+}
+
 export async function restDescribeDatapack(datapackId: string): Promise<DatapackCounts> {
   const json = await request<{ data?: DatapackCounts }>(`/datapacks/${datapackId}`);
   if (!json.data) throw new Error("Meko returned no datapack");

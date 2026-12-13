@@ -3,8 +3,9 @@ import type { Client as McpClient } from "@modelcontextprotocol/sdk/client/index
 import { firmDocuments, clients } from "./fixtures";
 import type { Client, DocumentRef } from "../types";
 import { callMeko, withMeko } from "../meko/transport";
-import { createConversation, addMemory, promoteMemories } from "../meko/tools";
-import { restCreateDatapack, restDescribeDatapack, restFindDatapack } from "../meko/rest";
+import { createConversation, addMemory, promoteMemories, listAllPrivateMemories } from "../meko/tools";
+import { emptyState, readState, writeState } from "../memory/state";
+import { restCreateDatapack, restDescribeDatapack, restFindDatapack, restListPromotedMemories } from "../meko/rest";
 
 export type SeedReport = {
   datapacks: Record<string, string>;
@@ -14,6 +15,7 @@ export type SeedReport = {
   memoriesPromoted: number;
   clientsSkipped: string[];
   artifacts: number;
+  indexed: number;
 };
 
 type Ctx = { datapackId: string; agentId: string; conversationId: string };
@@ -77,26 +79,56 @@ async function uploadDocument(client: McpClient, ctx: Ctx, doc: DocumentRef): Pr
   throw new Error(`indexing timed out: ${doc.filename}`);
 }
 
-async function putStateArtifact(client: McpClient, ctx: Ctx, clientId: string, state: Record<string, unknown>): Promise<string> {
-  const content = Buffer.from(JSON.stringify(state, null, 2)).toString("base64");
-  const result = await callMeko<Record<string, unknown>>(client, "artifact_put", {
-    conversation_id: ctx.conversationId,
-    datapack_id: ctx.datapackId,
-    agent_id: ctx.agentId,
-    filename: `throughline-state-${clientId}.json`,
-    content_base64: content,
-    content_type: "application/json",
-  });
-  if (!result.ok) throw new Error(`state artifact: ${result.error?.detail}`);
-  const hash = result.data?.content_hash;
-  if (typeof hash !== "string") throw new Error("state artifact returned no hash");
-  return hash;
+/**
+ * Rebuilds the display index (memory id -> type, meeting, quote, status) from
+ * live Meko data and writes it as the versioned state artifact. Idempotent.
+ */
+async function reindexClient(
+  client: McpClient,
+  clientData: Client,
+  workingId: string,
+  ctx: Ctx,
+  report: SeedReport,
+): Promise<void> {
+  const priv = await listAllPrivateMemories(client, ctx);
+  const promoted = await restListPromotedMemories(workingId);
+  const byText = new Map<string, { id: string; status: "shared" | "private" }>();
+  for (const row of promoted) if (!byText.has(row.data)) byText.set(row.data, { id: row.id, status: "shared" });
+  for (const row of priv) if (!byText.has(row.data)) byText.set(row.data, { id: row.id, status: "private" });
+
+  const memories = [];
+  for (const meeting of clientData.meetings) {
+    for (const memory of meeting.memories) {
+      const hit = byText.get(memory.text);
+      if (!hit) continue;
+      memories.push({
+        memoryId: hit.id,
+        text: memory.text,
+        type: memory.type,
+        meetingId: meeting.id,
+        meetingDate: meeting.date,
+        quote: memory.quote,
+        status: hit.status,
+      });
+    }
+  }
+
+  const previous = await readState(client, ctx, clientData.id, priv);
+  const state = previous.state ?? emptyState(clientData.id);
+  state.memories = memories;
+  await writeState(client, ctx, clientData.id, state, previous.pointerId);
+  report.artifacts += 1;
+  report.indexed += memories.length;
 }
 
 async function seedClient(client: McpClient, clientData: Client, workingId: string, sharedId: string, report: SeedReport) {
   const describe = await restDescribeDatapack(workingId);
   if (!process.env.SEED_FORCE && describe.memory_count + describe.collective_memory_count > 0) {
     report.clientsSkipped.push(clientData.id);
+    if (process.env.SEED_REINDEX) {
+      const ctx = await openSeedConversation(client, workingId, `Reindex ${clientData.name}`);
+      await reindexClient(client, clientData, workingId, ctx, report);
+    }
     return;
   }
 
@@ -116,7 +148,6 @@ async function seedClient(client: McpClient, clientData: Client, workingId: stri
     content_type: "application/json",
   });
   if (!planArtifact.ok) throw new Error(`plan artifact: ${planArtifact.error?.detail}`);
-  const planHash = planArtifact.data?.content_hash as string;
   report.artifacts += 1;
 
   for (const meeting of clientData.meetings) {
@@ -142,23 +173,7 @@ async function seedClient(client: McpClient, clientData: Client, workingId: stri
     report.memoriesPromoted += promoted.length;
   }
 
-  const state = {
-    version: 1,
-    clientId: clientData.id,
-    planArtifactHash: planHash,
-    proposals: [],
-    audit: [],
-    briefs: [],
-    createdAt: new Date().toISOString(),
-  };
-  const stateHash = await putStateArtifact(client, working, clientData.id, state);
-  report.artifacts += 1;
-  const pointer = await addMemory(client, working, `THROUGHLINE_STATE ${clientData.id} ${stateHash}`, {
-    kind: "state-pointer",
-    clientId: clientData.id,
-    artifactHash: stateHash,
-  });
-  await promoteMemories(client, working, pointer);
+  await reindexClient(client, clientData, workingId, working, report);
 
   const shared = await openSeedConversation(client, sharedId, `Seed ${clientData.name} shared view`);
   const summary = await addMemory(
@@ -187,6 +202,7 @@ export async function seedAll(log: (line: string) => void = console.log): Promis
     memoriesPromoted: 0,
     clientsSkipped: [],
     artifacts: 0,
+    indexed: 0,
   };
 
   const firm = await ensureDatapack("throughline-firm", "Throughline firm knowledge: planning and compliance standards");
