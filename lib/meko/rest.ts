@@ -38,9 +38,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+let datapackCache: { at: number; items: DatapackSummary[] } | null = null;
+const DATAPACK_CACHE_MS = 120_000;
+
+/** Cached briefly: every page resolves datapack names, and the token is rate limited. */
 export async function restListDatapacks(limit = 100): Promise<DatapackSummary[]> {
+  if (datapackCache && Date.now() - datapackCache.at < DATAPACK_CACHE_MS && datapackCache.items.length) {
+    return datapackCache.items;
+  }
   const json = await request<{ data?: { items?: DatapackSummary[] } }>(`/datapacks?limit=${limit}`);
-  return json.data?.items ?? [];
+  const items = json.data?.items ?? [];
+  datapackCache = { at: Date.now(), items };
+  return items;
 }
 
 export async function restFindDatapack(name: string): Promise<DatapackSummary | undefined> {
