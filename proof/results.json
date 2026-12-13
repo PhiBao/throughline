@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-13T21:15:24.456Z",
+  "client": "maya",
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "questions": 12,
+  "armA": {
+    "label": "baseline: every meeting note and document stuffed into the prompt",
+    "correct": 12,
+    "inputTokens": 11696,
+    "tokensPerQuestion": 975
+  },
+  "armB": {
+    "label": "Throughline memory: promoted client memory + memory retrieval + knowledge base",
+    "correct": 12,
+    "inputTokens": 8252,
+    "tokensPerQuestion": 688
+  },
+  "tokenReductionPct": 29.4,
+  "roleRefusal": {
+    "clientCanReadWorkingMemory": false,
+    "source": "lib/auth/roles.ts; tested in tests/security/role-routing.test.ts"
+  },
+  "selfLearning": {
+    "qualityPct": 0,
+    "searches": 8,
+    "replayOutcome": "no_change"
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "question": "What is Maya's mother's name?",
+      "baseline": {
+        "correct": true,
+        "tokens": 972,
+        "answer": "Wei-Lin."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 688,
+        "answer": "Wei-Lin."
+      }
+    },
+    {
+      "id": "q02",
+      "question": "Which two children does Maya have?",
+      "baseline": {
+        "correct": true,
+        "tokens": 971,
+        "answer": "Maya has two children: Jun and Ada."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 692,
+        "answer": "Maya has two children: Jun and Ada."
+      }
+    },
+    {
+      "id": "q03",
+      "question": "What company did Maya found?",
+      "baseline": {
+        "correct": true,
+        "tokens": 970,
+        "answer": "Maya founded Meridian Design Studio."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 691,
+        "answer": "Maya founded Meridian Design Studio."
+      }
+    },
+    {
+      "id": "q04",
+      "question": "What annual salary does Maya pay herself from the studio?",
+      "baseline": {
+        "correct": true,
+        "tokens": 975,
+        "answer": "Maya pays herself an annual salary of $180,000 from the studio."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 801,
+        "answer": "Maya pays herself an annual salary of $180,000 from the studio."
+      }
+    },
+    {
+      "id": "q05",
+      "question": "What did Maya consider doing with the studio in October 2026?",
+      "baseline": {
+        "correct": true,
+        "tokens": 980,
+        "answer": "In October 2026, Maya considered selling the studio earlier than planned."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 806,
+        "answer": "Maya considered selling the studio earlier than planned in October 2026."
+      }
+    },
+    {
+      "id": "q06",
+      "question": "Which child starts college in 2031?",
+      "baseline": {
+        "correct": true,
+        "tokens": 975,
+        "answer": "Jun starts college in 2031."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 610,
+        "answer": "Jun starts college in 2031."
+      }
+    },
+    {
+      "id": "q07",
+      "question": "What is the monthly quote for assisted living?",
+      "baseline": {
+        "correct": true,
+        "tokens": 973,
+        "answer": "The monthly quote for assisted living is $7,200."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 633,
+        "answer": "The monthly quote for assisted living is $7,200."
+      }
+    },
+    {
+      "id": "q08",
+      "question": "What is the monthly quote for home care?",
+      "baseline": {
+        "correct": true,
+        "tokens": 973,
+        "answer": "The monthly quote for home care is $5,400."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 646,
+        "answer": "The monthly quote for home care is $5,400."
+      }
+    },
+    {
+      "id": "q09",
+      "question": "How much per month are the care costs already?",
+      "baseline": {
+        "correct": true,
+        "tokens": 974,
+        "answer": "The care costs are already $2,800 per month."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 724,
+        "answer": "The care costs are already about $2,800/month."
+      }
+    },
+    {
+      "id": "q10",
+      "question": "Who is the decision-maker and executor for her mother's affairs?",
+      "baseline": {
+        "correct": true,
+        "tokens": 977,
+        "answer": "Maya is the decision-maker and executor for her mother's affairs."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 626,
+        "answer": "Maya is the decision-maker and executor for her mother's affairs."
+      }
+    },
+    {
+      "id": "q11",
+      "question": "What did Maya decide about the 12-month cash reserve?",
+      "baseline": {
+        "correct": true,
+        "tokens": 977,
+        "answer": "Maya decided to keep the 12-month cash reserve and not pause it to fund a home renovation."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 713,
+        "answer": "Maya decided to maintain the 12-month cash reserve."
+      }
+    },
+    {
+      "id": "q12",
+      "question": "Which risk matters more to Maya: market risk or risk she cannot see?",
+      "baseline": {
+        "correct": true,
+        "tokens": 979,
+        "answer": "Risk she cannot see matters more to Maya."
+      },
+      "memory": {
+        "correct": true,
+        "tokens": 622,
+        "answer": "Risk she cannot see matters more to Maya than market volatility."
+      }
+    }
+  ]
+}
