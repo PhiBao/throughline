@@ -49,6 +49,7 @@ export async function captureNotes(
       confidence: item.confidence,
       suggestedVisibility: item.suggestedVisibility,
       memoryId: ids[0],
+      meetingId,
     });
   }
 

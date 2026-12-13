@@ -114,6 +114,7 @@ export const ProposalSchema = z.object({
   confidence: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   suggestedVisibility: z.enum(["share", "keep"]),
   memoryId: z.string().optional(),
+  meetingId: z.string().optional(),
 });
 
 export const AuditEntrySchema = z.object({

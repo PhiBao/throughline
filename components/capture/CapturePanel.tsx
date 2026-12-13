@@ -7,6 +7,8 @@ import { Rule } from "@/components/system/Rule";
 import { Skeleton } from "@/components/system/Skeleton";
 import type { Proposal } from "@/lib/types";
 import { ProposalCard } from "./ProposalCard";
+import { DecisionBar } from "./DecisionBar";
+import type { DecisionAction } from "@/lib/memory/ledger";
 
 export function CapturePanel({
   clientId,
@@ -21,6 +23,9 @@ export function CapturePanel({
   const [dropped, setDropped] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [outcomes, setOutcomes] = useState({ shared: 0, kept: 0, discarded: 0 });
+  const [counts, setCounts] = useState<{ collective: number; private: number } | null>(null);
 
   async function extract() {
     setRunning(true);
@@ -40,6 +45,35 @@ export function CapturePanel({
       setError(caught instanceof Error ? caught.message : "Capture failed.");
     } finally {
       setRunning(false);
+    }
+  }
+
+  async function decide(proposal: Proposal, action: DecisionAction) {
+    setBusyId(proposal.id);
+    setError(null);
+    try {
+      const text = drafts[proposal.id] ?? proposal.text;
+      const response = await fetch("/api/decide", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ clientId, proposalId: proposal.id, action, text }),
+      });
+      const json = (await response.json()) as {
+        error?: string;
+        counts?: { collective: number; private: number };
+      };
+      if (!response.ok) throw new Error(json.error ?? `Decision failed (${response.status}).`);
+      setProposals((current) => current.filter((item) => item.id !== proposal.id));
+      setOutcomes((current) => ({
+        ...current,
+        [action === "share" ? "shared" : action === "keep" ? "kept" : "discarded"]:
+          current[action === "share" ? "shared" : action === "keep" ? "kept" : "discarded"] + 1,
+      }));
+      if (json.counts) setCounts(json.counts);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Decision failed.");
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -89,12 +123,24 @@ export function CapturePanel({
           </p>
         ) : null}
         <Rule className="mt-2" />
+        {outcomes.shared + outcomes.kept + outcomes.discarded > 0 ? (
+          <p className="small mt-2 text-ink-muted" role="status">
+            {outcomes.shared} shared · {outcomes.kept} private · {outcomes.discarded} discarded
+            {counts ? ` · collective memory now ${counts.collective}` : ""}
+          </p>
+        ) : null}
         {proposals.length ? (
           proposals.map((proposal) => (
             <ProposalCard
               key={proposal.id}
               proposal={{ ...proposal, text: drafts[proposal.id] ?? proposal.text }}
               onTextChange={(text) => setDrafts((current) => ({ ...current, [proposal.id]: text }))}
+              footer={
+                <DecisionBar
+                  disabled={busyId === proposal.id}
+                  onDecide={(action) => decide(proposal, action)}
+                />
+              }
             />
           ))
         ) : (
