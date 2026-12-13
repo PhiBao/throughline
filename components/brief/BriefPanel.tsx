@@ -133,7 +133,7 @@ export function BriefPanel({
         ) : null}
 
         {ordered.map((section) => (
-          <BriefSectionView key={section.agentId} section={section} />
+          <BriefSectionView key={section.agentId} section={section} clientId={clientId} />
         ))}
       </div>
 

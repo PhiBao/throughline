@@ -155,6 +155,8 @@ async function runAgent(input: {
       items,
       error: null,
       tokens: { input: usage.inputTokens, output: usage.outputTokens },
+      conversationId,
+      model: usage.model,
     };
   });
 }

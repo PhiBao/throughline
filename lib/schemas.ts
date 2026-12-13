@@ -94,6 +94,8 @@ export const BriefSectionSchema = z.object({
   items: z.array(BriefItemSchema),
   error: z.string().nullable(),
   tokens: z.object({ input: z.number(), output: z.number() }),
+  conversationId: z.string().optional(),
+  model: z.string().optional(),
 });
 
 export const BriefSchema = z.object({
