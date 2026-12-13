@@ -6,7 +6,7 @@ export type MekoToolResult<T = unknown> = {
   ok: boolean;
   data?: T;
   raw: string;
-  error?: { code?: string; detail?: string };
+  error?: { code?: string; detail?: string; retryable?: boolean };
 };
 
 export class MekoError extends Error {
@@ -91,7 +91,7 @@ export async function callMeko<T = unknown>(
         (typeof errorShape === "string" ? errorShape : text),
     );
     const retryable = /rate|timeout|unavailable|retry/i.test(code + detail);
-    return { ok: false, raw: text, error: { code, detail } };
+    return { ok: false, raw: text, error: { code, detail, retryable } };
   }
   return { ok: true, data: parsed as T, raw: text };
 }
