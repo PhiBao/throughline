@@ -72,3 +72,19 @@ export async function readWorkspace(clientId: string): Promise<Workspace | null>
 
   return { client, datapacks, state, memories, sharedMemoryTexts };
 }
+
+/** Reads only the client-visible datapack. Never touches working memory. */
+export async function readSharedView(
+  clientId: string,
+): Promise<{ client: Client; shared: { id: string; text: string; createdAt?: string }[] } | null> {
+  const client = clientById(clientId);
+  if (!client) return null;
+  const datapacks = await resolveDatapacks(clientId);
+  if (!datapacks.shared) return { client, shared: [] };
+  const shared = (await restListPromotedMemories(datapacks.shared)).map((row) => ({
+    id: row.id,
+    text: row.data,
+    createdAt: row.created_at,
+  }));
+  return { client, shared };
+}

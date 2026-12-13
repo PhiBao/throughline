@@ -78,6 +78,11 @@ export default async function ClientPage({
             <span className="mono text-ink-faint">
               Next · {new Date(client.nextMeeting.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
             </span>
+            {role === "advisor" ? (
+              <Link href={`/client/${client.id}/client-view`} className="small text-evergreen underline underline-offset-4">
+                Client view
+              </Link>
+            ) : null}
           </div>
         </div>
         <p className="mt-3 max-w-[70ch] text-[14px] leading-6 text-ink-muted">{client.summary}</p>
