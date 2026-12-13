@@ -2,7 +2,7 @@ import { z } from "zod";
 import { canRead } from "@/lib/auth/roles";
 import { currentRole } from "@/lib/auth/session";
 import { runBrief, type BriefEvent } from "@/lib/agents/orchestrator";
-import { persistBrief } from "@/lib/memory/briefs";
+import { loadLatestBrief, persistBrief } from "@/lib/memory/briefs";
 import { resolveDatapacks } from "@/lib/memory/read";
 import { clientById } from "@/lib/data/fixtures";
 import { clientIp, rateLimit } from "@/lib/security/limits";
@@ -33,6 +33,17 @@ export async function POST(request: Request) {
     async start(controller) {
       const send = (event: BriefEvent) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       try {
+        if (process.env.DEMO_REPLAY === "1") {
+          const cached = await loadLatestBrief(client.id);
+          if (cached) {
+            for (const section of cached.sections) {
+              send({ type: "agent_start", agentId: section.agentId, agentName: section.agentName });
+              send({ type: "agent_done", agentId: section.agentId, section });
+            }
+            send({ type: "done", brief: cached });
+            return;
+          }
+        }
         const brief = await runBrief({ client, datapacks, role, onEvent: send });
         await persistBrief(client.id, brief);
         send({ type: "done", brief });

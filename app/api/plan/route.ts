@@ -65,7 +65,7 @@ export async function POST(request: Request) {
         }
       }
 
-      const system = `You explain a financial projection to an advisor. The numbers come from a deterministic engine and are final: never compute, change, round or invent a number. Use only the figures given and the evidence. Cite evidence labels like [M1] in sourceIds. If the evidence does not explain something, say so. Return JSON only: {"headline":string,"explanation":string,"tradeoffs":string[],"sourceIds":string[]}.`;
+      const system = `You explain a financial projection to an advisor. The numbers come from a deterministic engine and are final: never compute, change, round or invent a number. Use only the figures given and the evidence. Cite evidence labels like [M1] in sourceIds. If the evidence does not explain something, say so. Be brief: the explanation is at most 3 sentences and 600 characters; at most 3 tradeoffs, each under 160 characters. Return JSON only: {"headline":string,"explanation":string,"tradeoffs":string[],"sourceIds":string[]}.`;
       const user = [
         `Client: ${client.name}, age ${client.plan.currentAge}.`,
         `Scenario: ${event ? event.label + " - " + event.detail : "current plan"}.`,
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
         system,
         user,
         schema: PlanNarrativeSchema,
-        maxTokens: 1400,
+        maxTokens: 900,
       });
       const byLabel = new Map(evidence.map((item) => [item.label, item]));
       const validIds = data.sourceIds.filter((label) => byLabel.has(label));

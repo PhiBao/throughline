@@ -141,6 +141,7 @@ Server-only secrets, a server-side role matrix enforced before every Meko call, 
 - **Promoted memory is read through REST**: MCP search does not return it (a measured Meko behaviour, documented in the architecture notes).
 - **No direct YSQL/AMP access** with the current API key, so the Postgres layer is exercised only through Meko's own storage; structured data is kept in knowledge-base documents and artifacts.
 - **Free-plan artifacts** expire after 30 days without access.
+- **Extraction is not perfect:** the model sometimes paraphrases instead of quoting, so those proposals are dropped and counted rather than stored.
 - **Not built:** an "ask about this" chat, custodian integrations, real client data, trading or payments.
 - **Roadmap:** advisor pilot with two or three RIAs, SSO and real grants, custodian and planning-tool connectors, an evaluation suite for extraction quality, and a multi-advisor firm memory.
 

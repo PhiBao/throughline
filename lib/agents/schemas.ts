@@ -16,19 +16,21 @@ export type AgentOutput = z.infer<typeof AgentOutputSchema>;
 
 export const ExtractedMemorySchema = z.object({
   text: z.string().min(5),
-  type: z.enum([
-    "fact",
-    "goal",
-    "event",
-    "preference",
-    "decision",
-    "signal",
-    "open_loop",
-    "professional_note",
-  ]),
+  type: z
+    .enum([
+      "fact",
+      "goal",
+      "event",
+      "preference",
+      "decision",
+      "signal",
+      "open_loop",
+      "professional_note",
+    ])
+    .catch("professional_note"),
   quote: z.string().min(3),
-  confidence: z.number().min(0).max(1),
-  suggestedVisibility: z.enum(["share", "keep"]),
+  confidence: z.number().min(0).max(1).catch(0.5),
+  suggestedVisibility: z.enum(["share", "keep"]).catch("keep"),
 });
 
 export const ExtractionOutputSchema = z.object({
@@ -38,9 +40,9 @@ export const ExtractionOutputSchema = z.object({
 export type ExtractionOutput = z.infer<typeof ExtractionOutputSchema>;
 
 export const PlanNarrativeSchema = z.object({
-  headline: z.string().min(3),
-  explanation: z.string().min(20),
-  tradeoffs: z.array(z.string()).max(4),
+  headline: z.string().min(3).max(140),
+  explanation: z.string().min(20).max(700),
+  tradeoffs: z.array(z.string().max(180)).max(3),
   sourceIds: z.array(z.string()),
 });
 
