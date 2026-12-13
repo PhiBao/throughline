@@ -3,6 +3,7 @@ import { applyLifeEvent, projectPlan } from "../../lib/planning/engine";
 import { LIFE_EVENTS } from "../../lib/planning/events";
 import { clients } from "../../lib/data/fixtures";
 import golden from "../../proof/plan-golden.json";
+import type { PlanInputs } from "../../lib/types";
 
 const maya = clients[0].plan;
 
@@ -87,7 +88,7 @@ describe("planning engine", () => {
 
   it("matches the golden outputs", () => {
     for (const entry of golden.cases) {
-      const projection = projectPlan(entry.inputs, { startYear: 2026 });
+      const projection = projectPlan(entry.inputs as PlanInputs, { startYear: 2026 });
       expect({
         fundedRatio: projection.fundedRatio,
         firstShortfallYear: projection.firstShortfallYear,

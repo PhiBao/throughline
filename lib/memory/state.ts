@@ -25,6 +25,7 @@ export type StateArtifact = {
   proposals: Proposal[];
   audit: AuditEntry[];
   briefs: BriefRecord[];
+  plans?: { id: string; artifactHash: string; at: string }[];
   updatedAt: string;
 };
 
@@ -42,6 +43,7 @@ export function emptyState(clientId: string): StateArtifact {
     proposals: [],
     audit: [],
     briefs: [],
+    plans: [],
     updatedAt: new Date().toISOString(),
   };
 }

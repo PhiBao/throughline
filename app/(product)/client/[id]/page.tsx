@@ -6,6 +6,7 @@ import { Tabs } from "@/components/system/Tabs";
 import { Tag } from "@/components/system/Tag";
 import { Timeline } from "@/components/story/Timeline";
 import { BriefPanel } from "@/components/brief/BriefPanel";
+import { PlanPanel } from "@/components/plan/PlanPanel";
 import { AGENT_ROLES } from "@/lib/agents/roles";
 import { loadLatestBrief } from "@/lib/memory/briefs";
 import { isRole, ROLE_LABELS } from "@/lib/auth/roles";
@@ -93,6 +94,8 @@ export default async function ClientPage({
           agents={AGENT_ROLES.map((agent) => ({ id: agent.id, name: agent.name, remit: agent.remit }))}
           initialBrief={await loadLatestBrief(client.id)}
         />
+      ) : activeTab === "plan" ? (
+        <PlanPanel clientId={client.id} initialInputs={client.plan} />
       ) : activeTab === "story" ? (
         <section className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_260px]">
           <div className="min-w-0">
