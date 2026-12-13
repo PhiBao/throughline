@@ -61,7 +61,7 @@ export async function extractProposals(
   notes: string,
 ): Promise<{ valid: ValidatedProposal[]; dropped: number; usage: { inputTokens: number; outputTokens: number; model: string } }> {
   const user = [
-    `Client: ${client.name} (${client.household}).`,
+    `Client: ${client.name} (${client.household}), age ${client.age}. ${client.occupation}.`,
     "Meeting notes, as written by the advisor:",
     "<<<NOTES",
     notes,
@@ -77,7 +77,7 @@ export async function extractProposals(
   const { valid, dropped } = validateExtraction(data, notes);
   return {
     valid,
-    dropped: dropped + (data.items.length - valid.length - dropped > 0 ? 0 : 0),
+    dropped,
     usage: { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, model: usage.model },
   };
 }
