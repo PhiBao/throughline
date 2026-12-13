@@ -7,6 +7,7 @@ import { Rule } from "@/components/system/Rule";
 import { Skeleton } from "@/components/system/Skeleton";
 import type { Brief, BriefSection } from "@/lib/types";
 import { BriefSectionView } from "./BriefSectionView";
+import { GapPanel } from "./GapPanel";
 
 type AgentInfo = { id: string; name: string; remit: string };
 type AgentStatus = "waiting" | "running" | "done" | "error";
@@ -135,6 +136,7 @@ export function BriefPanel({
         {ordered.map((section) => (
           <BriefSectionView key={section.agentId} section={section} clientId={clientId} />
         ))}
+        <GapPanel clientId={clientId} />
       </div>
 
       <aside className="border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">

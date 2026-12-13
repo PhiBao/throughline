@@ -234,6 +234,46 @@ export async function trackTokens(
   if (!result.ok) throw new Error(`track_token_usage failed: ${result.error?.code} ${result.error?.detail}`);
 }
 
+export type SelfLearningStatus = {
+  quality: { pct: number; searches: number; high: number };
+  todos: {
+    id: string;
+    state: string;
+    title: string;
+    why: string;
+    searches: number;
+    examples?: { log_id: string; label: string; detail: string; count: number }[];
+  }[];
+};
+
+export async function selfLearningStatus(
+  client: Client,
+  ctx: MekoContext,
+  last = "14d",
+): Promise<SelfLearningStatus> {
+  const result = await callMeko<SelfLearningStatus>(client, "selflearning_status", {
+    datapack_id: ctx.datapackId,
+    conversation_id: ctx.conversationId,
+    last,
+  });
+  if (!result.ok || !result.data) throw new Error(`selflearning_status failed: ${result.error?.detail}`);
+  return result.data;
+}
+
+export async function selfLearningVerify(
+  client: Client,
+  ctx: MekoContext,
+  logId: string,
+): Promise<{ outcome: string; indexing?: boolean; nothing_added_since_last_run?: boolean }> {
+  const result = await callMeko<Record<string, unknown>>(client, "selflearning_verify", {
+    datapack_id: ctx.datapackId,
+    conversation_id: ctx.conversationId,
+    log_id: logId,
+  });
+  if (!result.ok || !result.data) throw new Error(`selflearning_verify failed: ${result.error?.detail}`);
+  return result.data as { outcome: string };
+}
+
 export async function listAllPrivateMemories(
   client: Client,
   ctx: MekoContext,
