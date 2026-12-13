@@ -5,6 +5,9 @@ import { EmptyState } from "@/components/system/EmptyState";
 import { Tabs } from "@/components/system/Tabs";
 import { Tag } from "@/components/system/Tag";
 import { Timeline } from "@/components/story/Timeline";
+import { BriefPanel } from "@/components/brief/BriefPanel";
+import { AGENT_ROLES } from "@/lib/agents/roles";
+import { loadLatestBrief } from "@/lib/memory/briefs";
 import { isRole, ROLE_LABELS } from "@/lib/auth/roles";
 import { readWorkspace } from "@/lib/memory/read";
 import { summarizeMemories } from "@/lib/memory/story";
@@ -83,7 +86,14 @@ export default async function ClientPage({
         <Tabs tabs={tabs} active={activeTab} hrefFor={(value) => `/client/${client.id}?tab=${value}`} />
       </div>
 
-      {activeTab === "story" ? (
+      {activeTab === "brief" ? (
+        <BriefPanel
+          clientId={client.id}
+          purpose={client.nextMeeting.purpose}
+          agents={AGENT_ROLES.map((agent) => ({ id: agent.id, name: agent.name, remit: agent.remit }))}
+          initialBrief={await loadLatestBrief(client.id)}
+        />
+      ) : activeTab === "story" ? (
         <section className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_260px]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

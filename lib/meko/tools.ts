@@ -223,7 +223,8 @@ export async function trackTokens(
   usage: { name: string; inputTokens: number; outputTokens: number; model: string },
 ): Promise<void> {
   const result = await callMeko(client, "track_token_usage", {
-    ...contextArgs(ctx),
+    conversation_id: ctx.conversationId,
+    datapack_id: ctx.datapackId,
     name: usage.name,
     input_tokens: usage.inputTokens,
     output_tokens: usage.outputTokens,

@@ -83,6 +83,7 @@ export const BriefItemSchema = z.object({
   kind: z.enum(["observation", "question", "risk", "opportunity"]),
   memoryIds: z.array(z.string()),
   documentIds: z.array(z.string()),
+  conversationIds: z.array(z.string()),
   reasoning: z.string().min(10),
 });
 
