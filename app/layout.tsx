@@ -22,9 +22,17 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Throughline",
+  metadataBase: new URL("https://throughline-one-delta.vercel.app"),
+  title: { default: "Throughline", template: "%s · Throughline" },
   description:
-    "The client memory that makes every advisor meeting start where the last one ended.",
+    "The client memory that makes every advisor meeting start where the last one ended. Built on Meko for ContextCon 2026.",
+  openGraph: {
+    title: "Throughline",
+    description: "Every client meeting starts where the last one ended.",
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Throughline - client memory for financial advisors" }],
+  },
+  twitter: { card: "summary_large_image", title: "Throughline", images: ["/og.png"] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
