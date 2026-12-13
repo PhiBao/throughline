@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "name": "maya base",
+      "inputs": {
+        "currentAge": 41,
+        "retireAge": 62,
+        "assets": 1350000,
+        "annualContribution": 36000,
+        "retirementExpenses": 110000,
+        "income": 260000,
+        "annualSavings": 48000,
+        "goals": [
+          {
+            "name": "Jun college",
+            "amount": 120000,
+            "year": 2031,
+            "kind": "education"
+          },
+          {
+            "name": "Ada college",
+            "amount": 160000,
+            "year": 2036,
+            "kind": "education"
+          },
+          {
+            "name": "Emergency reserve",
+            "amount": 60000,
+            "year": 2027,
+            "kind": "emergency"
+          }
+        ],
+        "assumptionReturn": 0.055,
+        "assumptionInflation": 0.025
+      },
+      "expected": {
+        "fundedRatio": 2.084,
+        "firstShortfallYear": null,
+        "retirementAssets": 4808776
+      }
+    },
+    {
+      "name": "okafor base",
+      "inputs": {
+        "currentAge": 58,
+        "retireAge": 60,
+        "assets": 980000,
+        "annualContribution": 24000,
+        "retirementExpenses": 86000,
+        "income": 154000,
+        "annualSavings": 26000,
+        "goals": [
+          {
+            "name": "Denver move",
+            "amount": 80000,
+            "year": 2028,
+            "kind": "home"
+          },
+          {
+            "name": "Travel first decade",
+            "amount": 60000,
+            "year": 2029,
+            "kind": "other"
+          }
+        ],
+        "assumptionReturn": 0.045,
+        "assumptionInflation": 0.025
+      },
+      "expected": {
+        "fundedRatio": 0.517,
+        "firstShortfallYear": 2041,
+        "retirementAssets": 1119265
+      }
+    },
+    {
+      "name": "daniel base",
+      "inputs": {
+        "currentAge": 34,
+        "retireAge": 65,
+        "assets": 210000,
+        "annualContribution": 18000,
+        "retirementExpenses": 75000,
+        "income": 185000,
+        "annualSavings": 14400,
+        "goals": [
+          {
+            "name": "House down payment",
+            "amount": 120000,
+            "year": 2029,
+            "kind": "home"
+          },
+          {
+            "name": "Emergency fund",
+            "amount": 30000,
+            "year": 2027,
+            "kind": "emergency"
+          }
+        ],
+        "assumptionReturn": 0.06,
+        "assumptionInflation": 0.025
+      },
+      "expected": {
+        "fundedRatio": 1.48,
+        "firstShortfallYear": null,
+        "retirementAssets": 2063698
+      }
+    }
+  ]
+}
