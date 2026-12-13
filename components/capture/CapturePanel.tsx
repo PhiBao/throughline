@@ -90,6 +90,7 @@ export function CapturePanel({
           onChange={(event) => setNotes(event.target.value)}
           rows={14}
           maxLength={20000}
+          aria-label="Meeting notes"
           placeholder="Maya called after her mother's hospital stay. Wei-Lin needs a higher level of care; assisted living is quoted at $7,200/month…"
           className="mt-3 w-full resize-y rounded-[3px] border border-line bg-paper-raised p-4 text-[14px] leading-6 text-ink placeholder:text-ink-faint focus:border-evergreen focus:outline-none"
         />
