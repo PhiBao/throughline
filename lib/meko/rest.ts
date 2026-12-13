@@ -83,6 +83,21 @@ export async function restDeletePromotedMemory(datapackId: string, memoryId: str
   await request(`/promoted-memories/${memoryId}?datapack_id=${datapackId}`, { method: "DELETE" });
 }
 
+export type MekoDocument = {
+  id: string;
+  document_name: string;
+  status: string;
+  size_bytes?: number;
+  uploaded_at?: string;
+};
+
+export async function restListDocuments(datapackId: string): Promise<MekoDocument[]> {
+  const json = await request<{ data?: { items?: MekoDocument[] } }>(
+    `/datapacks/${datapackId}/knowledge-bases/documents?page=1&page_size=200`,
+  );
+  return json.data?.items ?? [];
+}
+
 export async function restDescribeDatapack(datapackId: string): Promise<DatapackCounts> {
   const json = await request<{ data?: DatapackCounts }>(`/datapacks/${datapackId}`);
   if (!json.data) throw new Error("Meko returned no datapack");

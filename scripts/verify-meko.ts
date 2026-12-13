@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
-import { loadEnv, requireEnv } from "../lib/env";
+import { loadEnv } from "./load-env";
+import { requireEnv } from "../lib/env";
 import { callMeko, withMeko } from "../lib/meko/transport";
 
 loadEnv();

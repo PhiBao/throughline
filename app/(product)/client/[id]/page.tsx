@@ -10,6 +10,7 @@ import { PlanPanel } from "@/components/plan/PlanPanel";
 import { LedgerTable } from "@/components/audit/LedgerTable";
 import { RoleMatrix } from "@/components/audit/RoleMatrix";
 import { RunTraceList } from "@/components/audit/RunTraceList";
+import { DocumentsTab } from "@/components/documents/DocumentsTab";
 import { AGENT_ROLES } from "@/lib/agents/roles";
 import { loadLatestBrief } from "@/lib/memory/briefs";
 import { isRole, ROLE_LABELS } from "@/lib/auth/roles";
@@ -123,6 +124,8 @@ export default async function ClientPage({
             <RunTraceList runs={workspace.state?.briefs ?? []} />
           </div>
         </section>
+      ) : activeTab === "documents" ? (
+        <DocumentsTab datapacks={workspace.datapacks} />
       ) : activeTab === "plan" ? (
         <PlanPanel clientId={client.id} initialInputs={client.plan} />
       ) : activeTab === "story" ? (

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { loadEnv } from "../lib/env";
+import { loadEnv } from "./load-env";
 import { chatJson } from "../lib/agents/llm";
 
 loadEnv();

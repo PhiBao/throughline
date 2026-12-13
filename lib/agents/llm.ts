@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { simulation } from "../security/flags";
 
 export type LlmUsage = {
   inputTokens: number;
@@ -20,6 +21,7 @@ function config() {
 }
 
 export async function chat(messages: ChatMessage[], maxTokens = 1200): Promise<{ text: string; usage: LlmUsage }> {
+  if (simulation("SIM_LLM_DOWN")) throw new Error("The model endpoint did not answer (simulated).");
   const { baseUrl, apiKey, model } = config();
   const started = Date.now();
   const response = await fetch(`${baseUrl}/chat/completions`, {

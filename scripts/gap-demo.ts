@@ -1,4 +1,4 @@
-import { loadEnv } from "../lib/env";
+import { loadEnv } from "./load-env";
 import { withMeko } from "../lib/meko/transport";
 import { addMemory, createConversation, selfLearningStatus, selfLearningVerify } from "../lib/meko/tools";
 import { resolveDatapacks } from "../lib/memory/read";

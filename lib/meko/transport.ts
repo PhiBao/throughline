@@ -1,6 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { requireEnv } from "../env";
+import { simulation } from "../security/flags";
 
 export type MekoToolResult<T = unknown> = {
   ok: boolean;
@@ -37,6 +38,9 @@ function parseContent(text: string): unknown {
 export async function withMeko<T>(
   fn: (client: Client) => Promise<T>,
 ): Promise<T> {
+  if (simulation("SIM_MEKO_DOWN")) {
+    throw new MekoError("MEKO_UNAVAILABLE", "Meko is unreachable (simulated).", true);
+  }
   const url = new URL(process.env.MEKO_MCP_URL ?? "https://mcp.mekodata.ai/mcp");
   const apiKey = requireEnv("MEKO_API_KEY");
   const transport = new StreamableHTTPClientTransport(url, {
@@ -65,6 +69,13 @@ export async function callMeko<T = unknown>(
   name: string,
   args: Record<string, unknown>,
 ): Promise<MekoToolResult<T>> {
+  if (simulation("SIM_QUOTA")) {
+    return {
+      ok: false,
+      raw: "",
+      error: { code: "FREE_TIER_LIMIT", detail: "The context search limit for this plan is reached (simulated).", retryable: false },
+    };
+  }
   const result = await client.callTool({ name, arguments: args });
   const content = Array.isArray(result.content) ? result.content : [];
   const text = content

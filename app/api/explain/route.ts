@@ -6,7 +6,7 @@ import { resolveDatapacks } from "@/lib/memory/read";
 import { resolveSources, type ResolvableDocument, type ResolvableMemory } from "@/lib/memory/resolve";
 import { withMeko } from "@/lib/meko/transport";
 import { createConversation, listAllPrivateMemories, type MekoContext } from "@/lib/meko/tools";
-import { restListPromotedMemories } from "@/lib/meko/rest";
+import { restListDocuments, restListPromotedMemories } from "@/lib/meko/rest";
 
 export const maxDuration = 30;
 
@@ -52,9 +52,9 @@ export async function POST(request: Request) {
 
   const documents: ResolvableDocument[] = [];
   if (datapacks.firm) {
-    documents.push(...(await listDocuments(datapacks.firm)));
+    documents.push(...(await restListDocuments(datapacks.firm)).map((item) => ({ id: item.id, name: item.document_name })));
   }
-  documents.push(...(await listDocuments(datapacks.working)));
+  documents.push(...(await restListDocuments(datapacks.working)).map((item) => ({ id: item.id, name: item.document_name })));
 
   const sources = resolveSources({
     memoryIds: parsed.data.memoryIds,
@@ -64,17 +64,4 @@ export async function POST(request: Request) {
     documents,
   });
   return Response.json({ sources });
-}
-
-async function listDocuments(datapackId: string): Promise<ResolvableDocument[]> {
-  const base = process.env.MEKO_API_BASE_URL ?? "https://api.mekodata.ai/api/v1";
-  const response = await fetch(`${base}/datapacks/${datapackId}/knowledge-bases/documents?page=1&page_size=200`, {
-    headers: {
-      Authorization: `Bearer ${process.env.MEKO_API_KEY}`,
-      "User-Agent": "throughline/0.1",
-    },
-  });
-  if (!response.ok) return [];
-  const json = (await response.json()) as { data?: { items?: { id: string; document_name: string }[] } };
-  return (json.data?.items ?? []).map((item) => ({ id: item.id, name: item.document_name }));
 }

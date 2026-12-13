@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { loadEnv } from "../lib/env";
+import { loadEnv } from "./load-env";
 import { seedAll } from "../lib/data/seed";
 
 loadEnv();
