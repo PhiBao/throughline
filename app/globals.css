@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--tl-font-display);
+  --font-ui: var(--tl-font-ui);
+  --font-mono: var(--tl-font-mono);
+
+  --color-paper: #f5f0e6;
+  --color-paper-raised: #fbf8f1;
+  --color-ink: #211c15;
+  --color-ink-muted: #6e6557;
+  --color-ink-faint: #9a9080;
+  --color-line: #ddd4c3;
+  --color-line-strong: #c4b8a2;
+  --color-evergreen: #1e4b3a;
+  --color-evergreen-deep: #143328;
+  --color-amber: #a9670e;
+  --color-amber-soft: #f1e3ca;
+  --color-clay: #8a3b2e;
+  --color-slate: #2c4e6b;
+  --color-success: #2f6b4f;
+
+  --radius-surface: 3px;
+}
+
+:root {
+  --tl-font-display: var(--font-newsreader), Georgia, serif;
+  --tl-font-ui: var(--font-instrument), system-ui, sans-serif;
+  --tl-font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-amber-soft);
+  color: var(--color-ink);
+}
+
+a {
+  color: var(--color-evergreen);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-evergreen);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* display type */
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 46px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.display-l {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 38px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.small {
+  font-size: 13px;
+  line-height: 20px;
+}
+.micro {
+  font-size: 11px;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* hairlines and the thread */
+.hairline {
+  border-color: var(--color-line);
+}
+.thread {
+  position: relative;
+}
+.thread::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
