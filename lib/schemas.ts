@@ -121,9 +121,9 @@ export const AuditEntrySchema = z.object({
   id: z.string(),
   at: z.string(),
   actor: z.string(),
-  action: z.enum(["proposed", "shared", "kept", "discarded", "retired"]),
+  action: z.enum(["proposed", "shared", "kept", "discarded", "retired", "reviewed"]),
   excerpt: z.string(),
-  destination: z.enum(["collective memory", "private", "deleted"]),
+  destination: z.enum(["collective memory", "private", "deleted", "superseded"]),
   targetMemoryId: z.string(),
 });
 

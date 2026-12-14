@@ -38,10 +38,6 @@ function clip(text: string, max: number): string {
   return clean.length > max ? `${clean.slice(0, max)}…` : clean;
 }
 
-function metaOf(row: { metadata?: Record<string, unknown> }): Record<string, unknown> {
-  return row.metadata ?? {};
-}
-
 export function assembleEvidence(raw: {
   promoted: { id: string; data: string }[];
   memories: { id: string; memory: string; metadata?: Record<string, unknown> }[];

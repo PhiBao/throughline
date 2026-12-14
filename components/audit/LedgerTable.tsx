@@ -16,6 +16,7 @@ const actionDot = {
   kept: "private",
   discarded: "event",
   retired: "none",
+  reviewed: "decision",
 } as const;
 
 export function LedgerTable({

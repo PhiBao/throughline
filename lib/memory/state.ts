@@ -9,7 +9,7 @@ export type MemoryIndexEntry = {
   meetingId: string;
   meetingDate: string;
   quote: string;
-  status: "shared" | "private";
+  status: "shared" | "private" | "retired";
 };
 
 export type BriefRecord = {

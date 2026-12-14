@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/system/Skeleton";
 import type { Brief, BriefSection } from "@/lib/types";
 import { BriefSectionView } from "./BriefSectionView";
 import { GapPanel } from "./GapPanel";
+import { ConflictPanel } from "./ConflictPanel";
 
 type AgentInfo = { id: string; name: string; remit: string };
 type AgentStatus = "waiting" | "running" | "done" | "error";
@@ -136,6 +137,7 @@ export function BriefPanel({
         {ordered.map((section) => (
           <BriefSectionView key={section.agentId} section={section} clientId={clientId} />
         ))}
+        <ConflictPanel clientId={clientId} />
         <GapPanel clientId={clientId} />
       </div>
 

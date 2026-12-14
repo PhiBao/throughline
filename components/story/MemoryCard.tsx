@@ -40,12 +40,18 @@ export function MemoryCard({ memory }: { memory: MemoryIndexEntry }) {
         {isSignal ? <span className="micro text-amber">Noticed</span> : null}
         <span
           className="mono text-ink-faint"
-          title={memory.status === "shared" ? "In shared client memory" : "Private to the advisor team"}
+          title={
+            memory.status === "shared"
+              ? "In shared client memory"
+              : memory.status === "retired"
+                ? "Superseded after a conflict review"
+                : "Private to the advisor team"
+          }
         >
-          {memory.status === "shared" ? "○ shared" : "● private"}
+          {memory.status === "shared" ? "○ shared" : memory.status === "retired" ? "× retired" : "● private"}
         </span>
       </div>
-      <p className="mt-2 max-w-[64ch] text-[14px] leading-6">{memory.text}</p>
+      <p className={`mt-2 max-w-[64ch] text-[14px] leading-6 ${memory.status === "retired" ? "text-ink-faint line-through decoration-line-strong" : ""}`}>{memory.text}</p>
       <button
         onClick={() => setShowSource((value) => !value)}
         className="small mt-1 text-evergreen underline underline-offset-4 hover:text-evergreen-deep"
