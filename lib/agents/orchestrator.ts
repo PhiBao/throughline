@@ -42,41 +42,90 @@ function metaOf(row: { metadata?: Record<string, unknown> }): Record<string, unk
   return row.metadata ?? {};
 }
 
+export function assembleEvidence(raw: {
+  promoted: { id: string; data: string }[];
+  memories: { id: string; memory: string; metadata?: Record<string, unknown> }[];
+  documents: { documentId: string; text: string }[];
+  firmChunks: { documentId: string; text: string }[];
+  conversationHits: { id: string; text: string }[];
+}): Evidence[] {
+  const evidence: Evidence[] = [];
+  const seen = new Set<string>();
+  const push = (kind: Evidence["kind"], refId: string, text: string, note: string) => {
+    if (!refId || !text.trim()) return;
+    const key = `${kind}:${refId}:${text.slice(0, 40)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const prefix = kind === "memory" ? "M" : kind === "document" ? "D" : "C";
+    evidence.push({
+      label: `${prefix}${evidence.filter((item) => item.kind === kind).length + 1}`,
+      kind,
+      refId,
+      text: clip(text, 600),
+      note,
+    });
+  };
+
+  for (const row of raw.promoted.slice(0, 25)) push("memory", row.id, row.data, "shared memory");
+  for (const row of raw.memories) {
+    const meta = row.metadata ?? {};
+    const date = typeof meta.meetingDate === "string" ? meta.meetingDate : "";
+    const type = typeof meta.type === "string" ? meta.type : "note";
+    push("memory", row.id, row.memory, `private memory · ${type}${date ? ` · ${date}` : ""}`);
+  }
+  for (const doc of raw.documents) push("document", doc.documentId, doc.text, "knowledge base");
+  for (const doc of raw.firmChunks) push("document", doc.documentId, doc.text, "firm knowledge");
+  for (const hit of raw.conversationHits) push("conversation", hit.id, hit.text, "past conversation");
+  return evidence;
+}
+
+export type FirmChunk = { documentId: string; text: string };
+
+/** One conversation on the firm datapack, the role queries, de-duplicated chunks. */
+export async function gatherFirmChunks(firmDatapackId: string, queries: string[], cap = 8): Promise<FirmChunk[]> {
+  return withMeko(async (mcp) => {
+    const conversationId = await createConversation(mcp, {
+      datapackId: firmDatapackId,
+      agentId: "firm-researcher",
+      title: "Firm knowledge for brief",
+      metadata: { kind: "firm-read" },
+    });
+    const ctx: MekoContext = { datapackId: firmDatapackId, agentId: "firm-researcher", conversationId };
+    const chunks: FirmChunk[] = [];
+    const seen = new Set<string>();
+    for (const query of queries) {
+      for (const row of await searchKnowledge(mcp, ctx, query, 2)) {
+        const documentId = String(row.document_id ?? row.id ?? "");
+        const text = String(row.chunk_text ?? row.text ?? "");
+        const key = `${documentId}:${text.slice(0, 60)}`;
+        if (!documentId || !text || seen.has(key)) continue;
+        seen.add(key);
+        chunks.push({ documentId, text });
+        if (chunks.length >= cap) return chunks;
+      }
+    }
+    return chunks;
+  });
+}
+
 async function gatherEvidence(
   mcp: McpClient,
   ctx: MekoContext,
   role: AgentRole,
   client: Client,
   promoted: PromotedMemory[],
+  firmChunks: FirmChunk[],
 ): Promise<Evidence[]> {
-  const evidence: Evidence[] = [];
-  const seen = new Set<string>();
-  const push = (kind: Evidence["kind"], refId: string, text: string, note: string) => {
-    const key = `${kind}:${refId}:${text.slice(0, 40)}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    const prefix = kind === "memory" ? "M" : kind === "document" ? "D" : "C";
-    evidence.push({ label: `${prefix}${evidence.filter((item) => item.kind === kind).length + 1}`, kind, refId, text: clip(text, 600), note });
-  };
-
-  for (const row of promoted.slice(0, 25)) {
-    push("memory", row.id, row.data, "shared memory");
-  }
+  const memories: { id: string; memory: string; metadata?: Record<string, unknown> }[] = [];
+  const documents: { documentId: string; text: string }[] = [];
 
   for (const query of role.queries(client)) {
-    const memories = await searchMemory(mcp, ctx, query, 4);
-    for (const row of memories) {
-      const meta = metaOf(row);
-      const date = typeof meta.meetingDate === "string" ? meta.meetingDate : "";
-      const type = typeof meta.type === "string" ? meta.type : "note";
-      push("memory", row.id, row.memory, `private memory · ${type}${date ? ` · ${date}` : ""}`);
-    }
-    const docs = await searchKnowledge(mcp, ctx, query, role.maxDocuments);
-    for (const doc of docs) {
-      const id = String(doc.id ?? doc.document_id ?? "");
-      const text = String(doc.chunk_text ?? doc.text ?? "");
-      if (!id || !text) continue;
-      push("document", String(doc.document_id ?? id), text, "knowledge base");
+    memories.push(...(await searchMemory(mcp, ctx, query, 4)));
+    for (const doc of await searchKnowledge(mcp, ctx, query, role.maxDocuments)) {
+      documents.push({
+        documentId: String(doc.document_id ?? doc.id ?? ""),
+        text: String(doc.chunk_text ?? doc.text ?? ""),
+      });
     }
   }
 
@@ -84,13 +133,20 @@ async function gatherEvidence(
   const conversation = (context.results as Record<string, unknown> | undefined)?.conversation as
     | { hits?: Record<string, unknown>[] }
     | undefined;
-  for (const hit of conversation?.hits ?? []) {
-    const id = String(hit.id ?? hit.conversation_id ?? "");
-    const text = String(hit.text ?? hit.summary ?? hit.content ?? "");
-    if (id && text) push("conversation", id, text, "past conversation");
-  }
+  const conversationHits = (conversation?.hits ?? [])
+    .map((hit) => ({
+      id: String(hit.id ?? hit.conversation_id ?? ""),
+      text: String(hit.text ?? hit.summary ?? hit.content ?? ""),
+    }))
+    .filter((hit) => hit.id && hit.text);
 
-  return evidence;
+  return assembleEvidence({
+    promoted: promoted.map((row) => ({ id: row.id, data: row.data })),
+    memories,
+    documents,
+    firmChunks,
+    conversationHits,
+  });
 }
 
 function renderEvidence(evidence: Evidence[]): string {
@@ -102,8 +158,9 @@ async function runAgent(input: {
   role: AgentRole;
   datapacks: DatapackIds;
   promoted: PromotedMemory[];
+  firmChunks: FirmChunk[];
 }): Promise<BriefSection> {
-  const { client, role, datapacks, promoted } = input;
+  const { client, role, datapacks, promoted, firmChunks } = input;
   if (!datapacks.working) throw new Error("no working datapack");
   return withMeko(async (mcp) => {
     const conversationId = await createConversation(mcp, {
@@ -114,7 +171,7 @@ async function runAgent(input: {
     });
     const ctx: MekoContext = { datapackId: datapacks.working as string, agentId: role.id, conversationId };
 
-    const evidence = await gatherEvidence(mcp, ctx, role, client, promoted);
+    const evidence = await gatherEvidence(mcp, ctx, role, client, promoted, firmChunks);
     const user = [
       `Client: ${client.name} (${client.household}), age ${client.age}. ${client.occupation}. Risk profile: ${client.risk}.`,
       `Next meeting: ${client.nextMeeting.at} - ${client.nextMeeting.purpose}.`,
@@ -208,12 +265,16 @@ export async function runBrief(input: {
   const { client, datapacks, role, onEvent } = input;
   if (!canRead(role, "working") || !datapacks.working) throw new Error("role cannot read working memory");
   const promoted = await restListPromotedMemories(datapacks.working);
+  const firmQueries = [...new Set(AGENT_ROLES.flatMap((agentRole) => agentRole.queries(client)))];
+  const firmChunks = datapacks.firm
+    ? await gatherFirmChunks(datapacks.firm, firmQueries).catch(() => [] as FirmChunk[])
+    : [];
 
   const sections = await Promise.all(
     AGENT_ROLES.map(async (agentRole) => {
       onEvent?.({ type: "agent_start", agentId: agentRole.id, agentName: agentRole.name });
       try {
-        const section = await runAgent({ client, role: agentRole, datapacks, promoted });
+        const section = await runAgent({ client, role: agentRole, datapacks, promoted, firmChunks });
         onEvent?.({ type: "agent_done", agentId: agentRole.id, section });
         return section;
       } catch (error) {

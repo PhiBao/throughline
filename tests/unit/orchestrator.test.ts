@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildItems, type Evidence } from "../../lib/agents/orchestrator";
+import { assembleEvidence, buildItems, type Evidence } from "../../lib/agents/orchestrator";
 
 const evidence: Evidence[] = [
   { label: "M1", kind: "memory", refId: "mem-1", text: "Worried about care costs.", note: "shared memory" },
@@ -43,5 +43,33 @@ describe("brief citation validation", () => {
   it("de-duplicates repeated references", () => {
     const items = buildItems(output(["M1", "M1"]), evidence);
     expect(items[0].memoryIds).toEqual(["mem-1"]);
+  });
+});
+
+describe("firm knowledge evidence", () => {
+  it("adds firm chunks as citable document evidence", () => {
+    const evidence = assembleEvidence({
+      promoted: [],
+      memories: [],
+      documents: [],
+      firmChunks: [{ documentId: "firm-doc-1", text: "Client summaries require advisor approval." }],
+      conversationHits: [],
+    });
+    expect(evidence).toHaveLength(1);
+    expect(evidence[0]).toMatchObject({ kind: "document", refId: "firm-doc-1", note: "firm knowledge" });
+    const items = buildItems(output(["D1"]), evidence);
+    expect(items[0].documentIds).toEqual(["firm-doc-1"]);
+  });
+
+  it("de-duplicates the same chunk retrieved twice", () => {
+    const chunk = { documentId: "firm-doc-1", text: "Same text" };
+    const evidence = assembleEvidence({
+      promoted: [],
+      memories: [],
+      documents: [chunk],
+      firmChunks: [chunk],
+      conversationHits: [],
+    });
+    expect(evidence).toHaveLength(1);
   });
 });

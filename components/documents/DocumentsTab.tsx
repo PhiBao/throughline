@@ -33,7 +33,7 @@ export async function DocumentsTab({ datapacks }: { datapacks: DatapackIds }) {
             <ul>
               {group.items.map((doc) => (
                 <li key={doc.id} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-2.5">
-                  <span className="min-w-0 truncate text-[14px]">{doc.document_name}</span>
+                  <span className="min-w-0 truncate text-[14px]">{doc.document_name.split("/").pop()}</span>
                   <span className="flex items-center gap-3">
                     {doc.size_bytes ? <span className="mono text-ink-faint">{Math.round(doc.size_bytes / 1024)} KB</span> : null}
                     <Tag dot={statusTone(doc.status)}>{doc.status.toLowerCase()}</Tag>

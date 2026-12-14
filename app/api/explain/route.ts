@@ -52,9 +52,9 @@ export async function POST(request: Request) {
 
   const documents: ResolvableDocument[] = [];
   if (datapacks.firm) {
-    documents.push(...(await restListDocuments(datapacks.firm)).map((item) => ({ id: item.id, name: item.document_name })));
+    documents.push(...(await restListDocuments(datapacks.firm)).map((item) => ({ id: item.id, name: item.document_name.split("/").pop() ?? item.document_name })));
   }
-  documents.push(...(await restListDocuments(datapacks.working)).map((item) => ({ id: item.id, name: item.document_name })));
+  documents.push(...(await restListDocuments(datapacks.working)).map((item) => ({ id: item.id, name: item.document_name.split("/").pop() ?? item.document_name })));
 
   const sources = resolveSources({
     memoryIds: parsed.data.memoryIds,
