@@ -33,4 +33,4 @@ Reviewed on 2026-12-13 with Playwright screenshots at 1440, 1024 and 390 (`docs/
 
 ## Evidence
 
-`docs/screens/<screen>-<width>.png` for landing, practice, client story, brief, plan, audit, capture, client view and proof.
+`docs/screens/<screen>-<width>.png` for landing, practice, client story, brief, plan, audit, capture, client view and proof. `docs/screens/client-view-formatted.png` shows the client view after the summary markdown fix (4 headings, 1 list, 0 raw markers).
