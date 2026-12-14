@@ -20,6 +20,14 @@ export default async function PracticePage() {
   const raw = store.get("tl_role")?.value;
   const role: Role = isRole(raw) ? raw : "advisor";
 
+  const now = new Date();
+  const upcoming = clients.filter((client) => {
+    const at = new Date(client.nextMeeting.at);
+    return at.getTime() >= now.getTime() && at.getTime() <= now.getTime() + 7 * 86_400_000;
+  });
+  const nextClient = [...clients].sort((a, b) => a.nextMeeting.at.localeCompare(b.nextMeeting.at))[0];
+  const todayLabel = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
   const recentSignals = clients
     .flatMap((client) =>
       client.meetings.flatMap((meeting) =>
@@ -77,9 +85,10 @@ export default async function PracticePage() {
 
       <div className="min-w-0">
         <h1 className="display-l text-evergreen-deep">Today</h1>
+        <p className="mono mt-1 text-ink-faint">{todayLabel}</p>
         <p className="small mt-1 text-ink-muted">
-          {role === "advisor"
-            ? "Three meetings this week. Two clients are waiting on a decision."
+          {role === "advisor" || role === "associate"
+            ? `${upcoming.length} ${upcoming.length === 1 ? "meeting" : "meetings"} in the next 7 days.`
             : role === "compliance"
               ? "Read-only view of client workspaces and their decision trails."
               : role === "client"
@@ -87,23 +96,25 @@ export default async function PracticePage() {
                 : "Working view: you can add memories, not change the firm's knowledge."}
         </p>
 
-        <section className="mt-8 border-y border-line py-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div>
-              <p className="micro text-ink-faint">Next meeting</p>
-              <p className="title mt-1">{clients[0].name}</p>
-              <p className="small text-ink-muted">
-                {formatMeeting(clients[0].nextMeeting.at)} · {clients[0].nextMeeting.purpose}
-              </p>
+        {nextClient ? (
+          <section className="mt-8 border-y border-line py-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div>
+                <p className="micro text-ink-faint">Next meeting</p>
+                <p className="title mt-1">{nextClient.name}</p>
+                <p className="small text-ink-muted">
+                  {formatMeeting(nextClient.nextMeeting.at)} · {nextClient.nextMeeting.purpose}
+                </p>
+              </div>
+              <Link
+                href={`/client/${nextClient.id}?tab=brief`}
+                className="rounded-[3px] border border-evergreen bg-evergreen px-4 py-2 text-[13px] font-medium text-paper no-underline hover:bg-evergreen-deep"
+              >
+                Prepare review
+              </Link>
             </div>
-            <Link
-              href={`/client/${clients[0].id}?tab=brief`}
-              className="rounded-[3px] border border-evergreen bg-evergreen px-4 py-2 text-[13px] font-medium text-paper no-underline hover:bg-evergreen-deep"
-            >
-              Prepare review
-            </Link>
-          </div>
-        </section>
+          </section>
+        ) : null}
 
         <section className="mt-10">
           <div className="flex items-baseline justify-between border-b border-line pb-2">
