@@ -115,6 +115,7 @@ pnpm lint
 pnpm typecheck
 pnpm build
 pnpm measure     # rewrites proof/results.json
+pnpm verify      # lint + typecheck + unit tests + build
 pnpm gap-demo    # the self-learning loop from the command line
 ```
 
@@ -143,7 +144,7 @@ Server-only secrets, a server-side role matrix enforced before every Meko call, 
 - **Demo authentication:** the role switcher is a cookie, not a login. A production build needs SSO and per-user datapack grants.
 - **One measured client**, one run per question, exact-fact rubric. The token saving (29.4%) is smaller than Meko's large-datapack figures because this fixture is small.
 - **Promoted memory is read through REST**: MCP search does not return it immediately; the knowledge-base index catches up asynchronously, so the app always reads the REST list for freshness (a measured Meko behaviour).
-- **No direct YSQL/AMP access** with the current API key, so the Postgres layer is exercised only through Meko's own storage; structured data is kept in knowledge-base documents and artifacts.
+- **No direct YSQL/AMP access:** the Meko Free plan does not expose the datapack Postgres connection string through its API or portal UI (checked on two accounts, owner and maintainer), so the Postgres layer is exercised only through Meko's own storage; structured data is kept in knowledge-base documents and artifacts.
 - **Free-plan artifacts** expire after 30 days without access.
 - **Extraction is not perfect:** the model sometimes paraphrases instead of quoting, so those proposals are dropped and counted rather than stored.
 - **Not built:** an "ask about this" chat, custodian integrations, real client data, trading or payments.

@@ -17,7 +17,8 @@
     "measure": "tsx scripts/measure.ts",
     "verify:meko": "tsx scripts/verify-meko.ts",
     "verify:llm": "tsx scripts/verify-llm.ts",
-    "gap-demo": "tsx scripts/gap-demo.ts"
+    "gap-demo": "tsx scripts/gap-demo.ts",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

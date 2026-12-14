@@ -1,198 +1,639 @@
 {
-  "date": "2026-12-13T21:15:24.456Z",
-  "client": "maya",
+  "date": "2026-12-14T17:14:04.562Z",
+  "client": "maya (with all three clients as the baseline haystack)",
   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
-  "questions": 12,
+  "questions": 20,
+  "runs": 2,
   "armA": {
-    "label": "baseline: every meeting note and document stuffed into the prompt",
-    "correct": 12,
-    "inputTokens": 11696,
-    "tokensPerQuestion": 975
+    "label": "baseline: every client's meeting notes and documents stuffed into the prompt",
+    "correct": 38,
+    "of": 40,
+    "inputTokens": 97068,
+    "tokensPerQuestion": 2427
   },
   "armB": {
     "label": "Throughline memory: promoted client memory + memory retrieval + knowledge base",
-    "correct": 12,
-    "inputTokens": 8252,
-    "tokensPerQuestion": 688
+    "correct": 38,
+    "of": 40,
+    "inputTokens": 27132,
+    "tokensPerQuestion": 678
   },
-  "tokenReductionPct": 29.4,
+  "tokenReductionPct": 72,
+  "byKind": {
+    "single-hop": {
+      "baseline": {
+        "correct": 24,
+        "of": 24,
+        "tokens": 58168
+      },
+      "memory": {
+        "correct": 24,
+        "of": 24,
+        "tokens": 16500
+      }
+    },
+    "multi-hop": {
+      "baseline": {
+        "correct": 14,
+        "of": 16,
+        "tokens": 38900
+      },
+      "memory": {
+        "correct": 14,
+        "of": 16,
+        "tokens": 10632
+      }
+    }
+  },
   "roleRefusal": {
     "clientCanReadWorkingMemory": false,
     "source": "lib/auth/roles.ts; tested in tests/security/role-routing.test.ts"
   },
   "selfLearning": {
     "qualityPct": 0,
-    "searches": 8,
+    "searches": 39,
     "replayOutcome": "no_change"
   },
   "rows": [
     {
       "id": "q01",
+      "kind": "single-hop",
       "question": "What is Maya's mother's name?",
-      "baseline": {
-        "correct": true,
-        "tokens": 972,
-        "answer": "Wei-Lin."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 688,
-        "answer": "Wei-Lin."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2421,
+          "answer": "Wei-Lin."
+        },
+        {
+          "correct": true,
+          "tokens": 2421,
+          "answer": "Wei-Lin."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 615,
+          "answer": "Wei-Lin."
+        },
+        {
+          "correct": true,
+          "tokens": 615,
+          "answer": "Wei-Lin."
+        }
+      ]
     },
     {
       "id": "q02",
+      "kind": "single-hop",
       "question": "Which two children does Maya have?",
-      "baseline": {
-        "correct": true,
-        "tokens": 971,
-        "answer": "Maya has two children: Jun and Ada."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 692,
-        "answer": "Maya has two children: Jun and Ada."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2420,
+          "answer": "Maya has two children: Jun and Ada."
+        },
+        {
+          "correct": true,
+          "tokens": 2420,
+          "answer": "Maya has two children: Jun and Ada."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 661,
+          "answer": "Maya has two children: Jun and Ada."
+        },
+        {
+          "correct": true,
+          "tokens": 661,
+          "answer": "Maya has two children: Jun and Ada."
+        }
+      ]
     },
     {
       "id": "q03",
+      "kind": "single-hop",
       "question": "What company did Maya found?",
-      "baseline": {
-        "correct": true,
-        "tokens": 970,
-        "answer": "Maya founded Meridian Design Studio."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 691,
-        "answer": "Maya founded Meridian Design Studio."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2419,
+          "answer": "Maya founded Meridian Design Studio."
+        },
+        {
+          "correct": true,
+          "tokens": 2419,
+          "answer": "Maya founded Meridian Design Studio."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 650,
+          "answer": "Maya founded Meridian Design Studio."
+        },
+        {
+          "correct": true,
+          "tokens": 650,
+          "answer": "Maya founded Meridian Design Studio."
+        }
+      ]
     },
     {
       "id": "q04",
+      "kind": "single-hop",
       "question": "What annual salary does Maya pay herself from the studio?",
-      "baseline": {
-        "correct": true,
-        "tokens": 975,
-        "answer": "Maya pays herself an annual salary of $180,000 from the studio."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 801,
-        "answer": "Maya pays herself an annual salary of $180,000 from the studio."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2424,
+          "answer": "Maya pays herself $180,000 annually from the studio."
+        },
+        {
+          "correct": true,
+          "tokens": 2424,
+          "answer": "Maya pays herself $180,000 annually from the studio."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 760,
+          "answer": "Maya pays herself an annual salary of $180,000 from the studio."
+        },
+        {
+          "correct": true,
+          "tokens": 760,
+          "answer": "Maya pays herself an annual salary of $180,000 from the studio."
+        }
+      ]
     },
     {
       "id": "q05",
+      "kind": "single-hop",
       "question": "What did Maya consider doing with the studio in October 2026?",
-      "baseline": {
-        "correct": true,
-        "tokens": 980,
-        "answer": "In October 2026, Maya considered selling the studio earlier than planned."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 806,
-        "answer": "Maya considered selling the studio earlier than planned in October 2026."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2429,
+          "answer": "In October 2026, Maya considered selling the studio earlier than planned."
+        },
+        {
+          "correct": true,
+          "tokens": 2429,
+          "answer": "In October 2026, Maya considered selling the studio earlier than planned."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 754,
+          "answer": "Maya considered selling the studio earlier than planned in October 2026."
+        },
+        {
+          "correct": true,
+          "tokens": 754,
+          "answer": "Maya considered selling the studio earlier than planned in October 2026."
+        }
+      ]
     },
     {
       "id": "q06",
+      "kind": "single-hop",
       "question": "Which child starts college in 2031?",
-      "baseline": {
-        "correct": true,
-        "tokens": 975,
-        "answer": "Jun starts college in 2031."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 610,
-        "answer": "Jun starts college in 2031."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2424,
+          "answer": "Jun starts college in 2031."
+        },
+        {
+          "correct": true,
+          "tokens": 2424,
+          "answer": "Jun starts college in 2031."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 702,
+          "answer": "Jun starts college in 2031."
+        },
+        {
+          "correct": true,
+          "tokens": 702,
+          "answer": "Jun starts college in 2031."
+        }
+      ]
     },
     {
       "id": "q07",
+      "kind": "single-hop",
       "question": "What is the monthly quote for assisted living?",
-      "baseline": {
-        "correct": true,
-        "tokens": 973,
-        "answer": "The monthly quote for assisted living is $7,200."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 633,
-        "answer": "The monthly quote for assisted living is $7,200."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2422,
+          "answer": "The monthly quote for assisted living is $7,200."
+        },
+        {
+          "correct": true,
+          "tokens": 2422,
+          "answer": "The monthly quote for assisted living is $7,200."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 719,
+          "answer": "The monthly quote for assisted living is $7,200."
+        },
+        {
+          "correct": true,
+          "tokens": 719,
+          "answer": "The monthly quote for assisted living is $7,200."
+        }
+      ]
     },
     {
       "id": "q08",
+      "kind": "single-hop",
       "question": "What is the monthly quote for home care?",
-      "baseline": {
-        "correct": true,
-        "tokens": 973,
-        "answer": "The monthly quote for home care is $5,400."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 646,
-        "answer": "The monthly quote for home care is $5,400."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2422,
+          "answer": "The monthly quote for home care is $5,400."
+        },
+        {
+          "correct": true,
+          "tokens": 2422,
+          "answer": "The monthly quote for home care is $5,400."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 732,
+          "answer": "The monthly quote for home care is $5,400."
+        },
+        {
+          "correct": true,
+          "tokens": 732,
+          "answer": "The monthly quote for home care is $5,400."
+        }
+      ]
     },
     {
       "id": "q09",
+      "kind": "single-hop",
       "question": "How much per month are the care costs already?",
-      "baseline": {
-        "correct": true,
-        "tokens": 974,
-        "answer": "The care costs are already $2,800 per month."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 724,
-        "answer": "The care costs are already about $2,800/month."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2423,
+          "answer": "The care costs are already $2,800 per month."
+        },
+        {
+          "correct": true,
+          "tokens": 2423,
+          "answer": "The care costs are already $2,800 per month."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 754,
+          "answer": "The care costs are already about $2,800 per month."
+        },
+        {
+          "correct": true,
+          "tokens": 754,
+          "answer": "The care costs are already about $2,800 per month."
+        }
+      ]
     },
     {
       "id": "q10",
+      "kind": "single-hop",
       "question": "Who is the decision-maker and executor for her mother's affairs?",
-      "baseline": {
-        "correct": true,
-        "tokens": 977,
-        "answer": "Maya is the decision-maker and executor for her mother's affairs."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 626,
-        "answer": "Maya is the decision-maker and executor for her mother's affairs."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2426,
+          "answer": "Maya Chen is the decision-maker and executor for her mother's affairs."
+        },
+        {
+          "correct": true,
+          "tokens": 2426,
+          "answer": "Maya Chen is the decision-maker and executor for her mother's affairs."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 632,
+          "answer": "Maya is the decision-maker and executor for her mother's affairs."
+        },
+        {
+          "correct": true,
+          "tokens": 632,
+          "answer": "Maya is the decision-maker and executor for her mother's affairs."
+        }
+      ]
     },
     {
       "id": "q11",
+      "kind": "single-hop",
       "question": "What did Maya decide about the 12-month cash reserve?",
-      "baseline": {
-        "correct": true,
-        "tokens": 977,
-        "answer": "Maya decided to keep the 12-month cash reserve and not pause it to fund a home renovation."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 713,
-        "answer": "Maya decided to maintain the 12-month cash reserve."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2426,
+          "answer": "Maya decided to keep the 12-month cash reserve."
+        },
+        {
+          "correct": true,
+          "tokens": 2426,
+          "answer": "Maya decided to keep the 12-month cash reserve."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 645,
+          "answer": "Maya decided to keep the 12-month cash reserve instead of pausing it for the in-law suite renovation."
+        },
+        {
+          "correct": true,
+          "tokens": 645,
+          "answer": "Maya decided to keep the 12-month cash reserve instead of pausing it for the in-law suite renovation."
+        }
+      ]
     },
     {
       "id": "q12",
+      "kind": "single-hop",
       "question": "Which risk matters more to Maya: market risk or risk she cannot see?",
-      "baseline": {
-        "correct": true,
-        "tokens": 979,
-        "answer": "Risk she cannot see matters more to Maya."
-      },
-      "memory": {
-        "correct": true,
-        "tokens": 622,
-        "answer": "Risk she cannot see matters more to Maya than market volatility."
-      }
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2428,
+          "answer": "Risk she cannot see matters more to Maya."
+        },
+        {
+          "correct": true,
+          "tokens": 2428,
+          "answer": "Risk she cannot see matters more to Maya."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 626,
+          "answer": "Risk she cannot see matters more to Maya than market volatility."
+        },
+        {
+          "correct": true,
+          "tokens": 626,
+          "answer": "Risk she cannot see matters more to Maya than market volatility."
+        }
+      ]
+    },
+    {
+      "id": "mh01",
+      "kind": "multi-hop",
+      "question": "Which family member moved into Maya's home, and in which month of 2026?",
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2433,
+          "answer": "Wei-Lin moved into Maya's home in April 2026."
+        },
+        {
+          "correct": true,
+          "tokens": 2433,
+          "answer": "Wei-Lin moved into Maya's home in April 2026."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 656,
+          "answer": "Wei-Lin moved into Maya's home in April 2026."
+        },
+        {
+          "correct": true,
+          "tokens": 656,
+          "answer": "Wei-Lin moved into Maya's home in April 2026."
+        }
+      ]
+    },
+    {
+      "id": "mh02",
+      "kind": "multi-hop",
+      "question": "Which two retirement ages has Maya discussed with her advisor?",
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2424,
+          "answer": "Maya has discussed retiring at 60 and 62 with her advisor."
+        },
+        {
+          "correct": true,
+          "tokens": 2424,
+          "answer": "Maya has discussed retiring at 60 and 62 with her advisor."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 703,
+          "answer": "Maya has discussed retiring at 60 and retiring at 62 with her advisor."
+        },
+        {
+          "correct": true,
+          "tokens": 703,
+          "answer": "Maya has discussed retiring at 60 and retiring at 62 with her advisor."
+        }
+      ]
+    },
+    {
+      "id": "mh03",
+      "kind": "multi-hop",
+      "question": "What did Maya consider selling earlier than planned, and what costs was she trying to cover?",
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2431,
+          "answer": "Maya considered selling the studio earlier than planned to cover her mother Wei-Lin's care costs, which are now estimated at $7,200/month for assisted living or $5,400/month for home care."
+        },
+        {
+          "correct": true,
+          "tokens": 2431,
+          "answer": "Maya considered selling the studio earlier than planned to cover her mother Wei-Lin's care costs, which are now estimated at $7,200/month for assisted living or $5,400/month for home care."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 618,
+          "answer": "Maya considered selling the Meridian Design Studio earlier than planned to cover her mother Wei-Lin's rising care costs, which are already $2,800/month and exceed the family budget."
+        },
+        {
+          "correct": true,
+          "tokens": 618,
+          "answer": "Maya considered selling the Meridian Design Studio earlier than planned to cover her mother Wei-Lin's rising care costs, which are already $2,800/month and exceed the family budget."
+        }
+      ]
+    },
+    {
+      "id": "mh04",
+      "kind": "multi-hop",
+      "question": "For which two children does Maya have college plans, and in which years do they start?",
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2431,
+          "answer": "Maya has college plans for Jun, who starts in 2031, and Ada, who starts in 2036."
+        },
+        {
+          "correct": true,
+          "tokens": 2431,
+          "answer": "Maya has college plans for Jun, who starts in 2031, and Ada, who starts in 2036."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 681,
+          "answer": "Maya has college plans for Jun, who starts in 2031, and Ada, who starts in 2036."
+        },
+        {
+          "correct": true,
+          "tokens": 681,
+          "answer": "Jun starts college in 2031 and Ada in 2036."
+        }
+      ]
+    },
+    {
+      "id": "mh05",
+      "kind": "multi-hop",
+      "question": "What monthly care cost was Maya already paying in June, and what assisted-living quote did she get in October?",
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2436,
+          "answer": "Maya was already paying $2,800/month in care costs in June, and she received an assisted-living quote of $7,200/month in October."
+        },
+        {
+          "correct": true,
+          "tokens": 2436,
+          "answer": "Maya was already paying $2,800/month in care costs in June, and she received an assisted-living quote of $7,200/month in October."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 643,
+          "answer": "Maya was already paying $2,800/month in care costs in June, and she received an assisted-living quote of $7,200/month in October."
+        },
+        {
+          "correct": true,
+          "tokens": 643,
+          "answer": "Maya was already paying $2,800/month in care costs in June, and she got an assisted-living quote of $7,200/month in October."
+        }
+      ]
+    },
+    {
+      "id": "mh06",
+      "kind": "multi-hop",
+      "question": "What renovation did Maya want to fund, and how did the advisor respond?",
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2428,
+          "answer": "Maya wanted to fund a home renovation for an in-law suite to accommodate her mother, Wei-Lin, and the advisor responded that they should keep the 12-month cash reserve and not pause the goal."
+        },
+        {
+          "correct": true,
+          "tokens": 2428,
+          "answer": "Maya wanted to fund a home renovation for an in-law suite to accommodate her mother, Wei-Lin, and the advisor responded that they should keep the 12-month cash reserve and not pause it to fund the renovation."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 629,
+          "answer": "Maya wanted to fund an in-law suite renovation, but the advisor responded by recommending she keep the 12-month cash reserve instead of pausing it for the renovation."
+        },
+        {
+          "correct": true,
+          "tokens": 629,
+          "answer": "Maya wanted to fund an in-law suite renovation, but the advisor responded by recommending she keep the 12-month cash reserve instead."
+        }
+      ]
+    },
+    {
+      "id": "mh07",
+      "kind": "multi-hop",
+      "question": "Who was hired at the studio in 2026, and what did it let Maya consider?",
+      "baseline": [
+        {
+          "correct": true,
+          "tokens": 2434,
+          "answer": "The studio hired a COO in March 2026, which let Maya consider paying herself more and stepping back from delivery."
+        },
+        {
+          "correct": true,
+          "tokens": 2434,
+          "answer": "The studio hired a COO in March 2026, which let Maya consider paying herself more and stepping back from delivery."
+        }
+      ],
+      "memory": [
+        {
+          "correct": true,
+          "tokens": 745,
+          "answer": "A new COO was hired in March 2026, which let Maya consider increasing her salary to $240k and contributing $60k to a solo 401(k)."
+        },
+        {
+          "correct": true,
+          "tokens": 745,
+          "answer": "A new COO was hired in March 2026, which let Maya consider increasing her salary to $240,000 and contributing $60,000 to a solo 401(k)."
+        }
+      ]
+    },
+    {
+      "id": "mh08",
+      "kind": "multi-hop",
+      "question": "What did Maya ask her brother to split, and what did she say he was not involved in?",
+      "baseline": [
+        {
+          "correct": false,
+          "tokens": 2433,
+          "answer": "Maya did not ask her brother to split anything; she said he was not involved in the decision-making for her mother's care."
+        },
+        {
+          "correct": false,
+          "tokens": 2433,
+          "answer": "Maya did not ask her brother to split anything; she said he was not involved in the decision-making for her mother's care."
+        }
+      ],
+      "memory": [
+        {
+          "correct": false,
+          "tokens": 641,
+          "answer": "Maya asked her brother to help with the paperwork for Wei-Lin's assisted living decision, and she said he was not involved in the details."
+        },
+        {
+          "correct": false,
+          "tokens": 641,
+          "answer": "Maya asked her brother to split the paperwork for Wei-Lin's assisted living decision, and she said he was not involved in the details."
+        }
+      ]
     }
   ]
 }

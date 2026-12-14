@@ -24,7 +24,7 @@ const claims = [
   },
   {
     claim: "Curated memory beats stuffing the raw record",
-    artifact: `${results.armB.correct}/${results.questions} correct with ${results.armB.inputTokens.toLocaleString()} input tokens vs ${results.armA.correct}/${results.questions} and ${results.armA.inputTokens.toLocaleString()} tokens stuffed: ${results.tokenReductionPct}% fewer tokens, same correctness.`,
+    artifact: `${results.armB.correct}/${results.armB.of} correct runs with ${results.armB.inputTokens.toLocaleString()} input tokens vs ${results.armA.correct}/${results.armA.of} and ${results.armA.inputTokens.toLocaleString()} tokens stuffed: ${results.tokenReductionPct}% fewer tokens, same correctness. Multi-hop ${results.byKind["multi-hop"].memory.correct}/${results.byKind["multi-hop"].memory.of} vs ${results.byKind["multi-hop"].baseline.correct}/${results.byKind["multi-hop"].baseline.of}.`,
     proof: "proof/results.json",
     status: "measured",
   },
@@ -58,7 +58,7 @@ export default function ProofPage() {
         <div className="border-t border-line pt-2">
           <dt className="micro text-ink-faint">Correctness</dt>
           <dd className="display-l mt-1 text-evergreen-deep">
-            {results.armB.correct}/{results.questions}
+            {results.armB.correct}/{results.armB.of}
           </dd>
           <dd className="small text-ink-muted">curated memory, same as stuffing</dd>
         </div>
@@ -108,10 +108,12 @@ export default function ProofPage() {
                 <tr key={row.id} className="border-b border-line">
                   <td className="py-2 pr-4 text-[13px]">{row.question}</td>
                   <td className="mono py-2 pr-4 text-ink-muted">
-                    {row.baseline.correct ? "ok" : "miss"} · {row.baseline.tokens}t
+                    {row.baseline.filter((run) => run.correct).length}/{row.baseline.length} ·{" "}
+                    {row.baseline.reduce((total, run) => total + run.tokens, 0)}t
                   </td>
                   <td className="mono py-2 pr-4 text-ink-muted">
-                    {row.memory.correct ? "ok" : "miss"} · {row.memory.tokens}t
+                    {row.memory.filter((run) => run.correct).length}/{row.memory.length} ·{" "}
+                    {row.memory.reduce((total, run) => total + run.tokens, 0)}t
                   </td>
                 </tr>
               ))}
@@ -128,7 +130,7 @@ pnpm seed
 pnpm measure`}
         </pre>
         <p className="small mt-3 max-w-[64ch] text-ink-muted">
-          Limitations: one client, one run per question, exact-fact rubric, no LLM judge. The full method and
+          Limitations: one client set, two runs per question, exact-fact rubric, no LLM judge. The full method and
           the recorded revision are in <span className="mono">proof/methodology.md</span>.
         </p>
       </section>
