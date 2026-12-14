@@ -49,6 +49,11 @@ export async function POST(request: Request) {
   for (const row of await restListPromotedMemories(datapacks.working)) {
     memories.push({ id: row.id, text: row.data, note: "shared" });
   }
+  if (datapacks.firm) {
+    for (const row of await restListPromotedMemories(datapacks.firm)) {
+      memories.push({ id: row.id, text: row.data, note: "firm knowledge" });
+    }
+  }
 
   const documents: ResolvableDocument[] = [];
   if (datapacks.firm) {

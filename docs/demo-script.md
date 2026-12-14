@@ -13,6 +13,11 @@ Production: https://throughline-one-delta.vercel.app · seeded with 3 synthetic 
 | 3:25-3:50 | Role -> **Client view** | "Same client, different door. She sees only what was deliberately published." Open the client view. |
 | 3:50-4:00 | `/proof` | "Twelve blind questions, twelve correct in both arms, 29% fewer tokens, and every claim here has an artifact." Close with the identity line. |
 
+## Optional beats if the demo is running fast
+
+- **Memory conflicts** (Brief tab): Check memory -> the retirement-age contradiction -> Keep one -> the ledger shows `retired` and the story strikes the old memory.
+- **Practice learning** (Audit tab): draft a de-identified lesson -> approve -> it is now firm knowledge another client's brief can cite.
+
 ## Before the demo (checklist)
 
 1. `curl https://throughline-one-delta.vercel.app/api/health` -> meko ok, llm configured.

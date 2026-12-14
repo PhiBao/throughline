@@ -52,7 +52,7 @@ describe("firm knowledge evidence", () => {
       promoted: [],
       memories: [],
       documents: [],
-      firmChunks: [{ documentId: "firm-doc-1", text: "Client summaries require advisor approval." }],
+      firmChunks: [{ refId: "firm-doc-1", text: "Client summaries require advisor approval.", kind: "document" }],
       conversationHits: [],
     });
     expect(evidence).toHaveLength(1);
@@ -63,13 +63,29 @@ describe("firm knowledge evidence", () => {
 
   it("de-duplicates the same chunk retrieved twice", () => {
     const chunk = { documentId: "firm-doc-1", text: "Same text" };
+    const firmChunk = { refId: "firm-doc-1", text: "Same text", kind: "document" as const };
     const evidence = assembleEvidence({
       promoted: [],
       memories: [],
       documents: [chunk],
-      firmChunks: [chunk],
+      firmChunks: [firmChunk],
       conversationHits: [],
     });
     expect(evidence).toHaveLength(1);
+  });
+});
+
+describe("firm lessons", () => {
+  it("makes a promoted firm lesson citable as memory evidence", () => {
+    const evidence = assembleEvidence({
+      promoted: [],
+      memories: [],
+      documents: [],
+      firmChunks: [{ refId: "firm-mem-1", text: "Build a layered reserve for care costs.", kind: "memory" }],
+      conversationHits: [],
+    });
+    expect(evidence[0]).toMatchObject({ kind: "memory", refId: "firm-mem-1", note: "firm lesson" });
+    const items = buildItems(output(["M1"]), evidence);
+    expect(items[0].memoryIds).toEqual(["firm-mem-1"]);
   });
 });

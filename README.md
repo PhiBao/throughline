@@ -34,6 +34,8 @@ Independent financial advisors juggle 80-150 client households across a CRM, pla
 - **Activation moment:** an old quiet signal surfaces in a new brief, cited: *"In March you noted she was worried about her mother's care costs. Today's long-term-care question is the same thread."*
 - **Primary workflow:** client workspace -> *Prepare review* -> meeting -> *Capture notes* -> decide *Share with team / Keep private / Discard* -> plan update with an explanation -> client summary artifact.
 - **Interaction model:** a ledger, not a chat. The advisor reads, confirms and decides; chat appears only as "why this?" on a specific item.
+- **Memory that checks itself:** the conflict review finds two memories that cannot both be current (for example retire at 62 vs 60), asks the advisor, and retires the superseded one with its history kept.
+- **Practice learning:** a de-identified lesson from one engagement can be promoted into firm knowledge after advisor review, and another client's agents then retrieve it.
 - **Differentiation:** memory of meaning with provenance and human promotion, shared by every specialist agent and governed by role.
 
 ## Innovation
@@ -62,6 +64,8 @@ What becomes possible that was not before: a practice-wide, explainable memory t
 | Collective memory read | Promoted memory through the REST API | [`lib/meko/rest.ts`](lib/meko/rest.ts), [`lib/memory/read.ts`](lib/memory/read.ts) |
 | Conversations and traces | One Meko conversation per agent run, with reasoning | [`lib/agents/orchestrator.ts`](lib/agents/orchestrator.ts), [`lib/meko/conversation.ts`](lib/meko/conversation.ts) |
 | Artifacts | Briefs, plan versions, client summaries, the state ledger | [`lib/memory/state.ts`](lib/memory/state.ts), [`app/api/plan/route.ts`](app/api/plan/route.ts), [`app/api/client-summary/route.ts`](app/api/client-summary/route.ts) |
+| Firm-level learning | A de-identified lesson promoted into the firm datapack and retrieved for other clients | [`lib/memory/firm.ts`](lib/memory/firm.ts), [`app/api/firm-lesson/route.ts`](app/api/firm-lesson/route.ts) |
+| Conflict review | Contradiction detection, human resolution, retirement entry in the ledger | [`lib/memory/conflicts.ts`](lib/memory/conflicts.ts), [`app/api/conflicts/route.ts`](app/api/conflicts/route.ts) |
 | Self-learning | Gap detection, missing fact, replay verification | [`app/api/gaps/route.ts`](app/api/gaps/route.ts), [`scripts/gap-demo.ts`](scripts/gap-demo.ts) |
 | Token accounting | `track_token_usage` per agent run | [`lib/agents/orchestrator.ts`](lib/agents/orchestrator.ts) |
 | Roles | Advisor / associate / compliance / client view | [`lib/auth/roles.ts`](lib/auth/roles.ts) |
@@ -138,7 +142,7 @@ Server-only secrets, a server-side role matrix enforced before every Meko call, 
 
 - **Demo authentication:** the role switcher is a cookie, not a login. A production build needs SSO and per-user datapack grants.
 - **One measured client**, one run per question, exact-fact rubric. The token saving (29.4%) is smaller than Meko's large-datapack figures because this fixture is small.
-- **Promoted memory is read through REST**: MCP search does not return it (a measured Meko behaviour, documented in the architecture notes).
+- **Promoted memory is read through REST**: MCP search does not return it immediately; the knowledge-base index catches up asynchronously, so the app always reads the REST list for freshness (a measured Meko behaviour).
 - **No direct YSQL/AMP access** with the current API key, so the Postgres layer is exercised only through Meko's own storage; structured data is kept in knowledge-base documents and artifacts.
 - **Free-plan artifacts** expire after 30 days without access.
 - **Extraction is not perfect:** the model sometimes paraphrases instead of quoting, so those proposals are dropped and counted rather than stored.

@@ -42,7 +42,7 @@ export function assembleEvidence(raw: {
   promoted: { id: string; data: string }[];
   memories: { id: string; memory: string; metadata?: Record<string, unknown> }[];
   documents: { documentId: string; text: string }[];
-  firmChunks: { documentId: string; text: string }[];
+  firmChunks: FirmChunk[];
   conversationHits: { id: string; text: string }[];
 }): Evidence[] {
   const evidence: Evidence[] = [];
@@ -70,16 +70,35 @@ export function assembleEvidence(raw: {
     push("memory", row.id, row.memory, `private memory · ${type}${date ? ` · ${date}` : ""}`);
   }
   for (const doc of raw.documents) push("document", doc.documentId, doc.text, "knowledge base");
-  for (const doc of raw.firmChunks) push("document", doc.documentId, doc.text, "firm knowledge");
+  for (const chunk of raw.firmChunks) {
+    push(chunk.kind === "memory" ? "memory" : "document", chunk.refId, chunk.text, chunk.kind === "memory" ? "firm lesson" : "firm knowledge");
+  }
   for (const hit of raw.conversationHits) push("conversation", hit.id, hit.text, "past conversation");
   return evidence;
 }
 
-export type FirmChunk = { documentId: string; text: string };
+export type FirmChunk = { refId: string; text: string; kind: "document" | "memory" };
 
-/** One conversation on the firm datapack, the role queries, de-duplicated chunks. */
+/**
+ * Firm context for every brief: the firm's knowledge-base passages plus its
+ * promoted lessons. Promoted memories are read through REST because MCP search
+ * does not return them (measured in the build).
+ */
 export async function gatherFirmChunks(firmDatapackId: string, queries: string[], cap = 8): Promise<FirmChunk[]> {
-  return withMeko(async (mcp) => {
+  const chunks: FirmChunk[] = [];
+  const seen = new Set<string>();
+  const add = (chunk: FirmChunk) => {
+    const key = `${chunk.refId}:${chunk.text.slice(0, 60)}`;
+    if (!chunk.refId || !chunk.text.trim() || seen.has(key) || chunks.length >= cap) return;
+    seen.add(key);
+    chunks.push(chunk);
+  };
+
+  for (const row of await restListPromotedMemories(firmDatapackId)) {
+    add({ refId: row.id, text: row.data, kind: "memory" });
+  }
+
+  const kbChunks = await withMeko(async (mcp) => {
     const conversationId = await createConversation(mcp, {
       datapackId: firmDatapackId,
       agentId: "firm-researcher",
@@ -87,21 +106,17 @@ export async function gatherFirmChunks(firmDatapackId: string, queries: string[]
       metadata: { kind: "firm-read" },
     });
     const ctx: MekoContext = { datapackId: firmDatapackId, agentId: "firm-researcher", conversationId };
-    const chunks: FirmChunk[] = [];
-    const seen = new Set<string>();
+    const found: { refId: string; text: string }[] = [];
     for (const query of queries) {
       for (const row of await searchKnowledge(mcp, ctx, query, 2)) {
-        const documentId = String(row.document_id ?? row.id ?? "");
-        const text = String(row.chunk_text ?? row.text ?? "");
-        const key = `${documentId}:${text.slice(0, 60)}`;
-        if (!documentId || !text || seen.has(key)) continue;
-        seen.add(key);
-        chunks.push({ documentId, text });
-        if (chunks.length >= cap) return chunks;
+        found.push({ refId: String(row.document_id ?? row.id ?? ""), text: String(row.chunk_text ?? row.text ?? "") });
       }
     }
-    return chunks;
-  });
+    return found;
+  }).catch(() => [] as { refId: string; text: string }[]);
+
+  for (const row of kbChunks) add({ ...row, kind: "document" });
+  return chunks;
 }
 
 async function gatherEvidence(
