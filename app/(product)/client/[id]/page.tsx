@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { EmptyState } from "@/components/system/EmptyState";
 import { Tabs } from "@/components/system/Tabs";
+import { SimpleMarkdown } from "@/components/client-view/SimpleMarkdown";
 import { Tag } from "@/components/system/Tag";
 import { Timeline } from "@/components/story/Timeline";
 import { BriefPanel } from "@/components/brief/BriefPanel";
@@ -56,9 +57,9 @@ export default async function ClientPage({
         </p>
         <section className="mt-10 space-y-4">
           {workspace.sharedMemoryTexts.map((text, index) => (
-            <p key={index} className="border-b border-line pb-4 text-[15px] leading-7">
-              {text}
-            </p>
+            <article key={index} className="border-b border-line pb-4">
+              <SimpleMarkdown text={text} />
+            </article>
           ))}
         </section>
       </main>

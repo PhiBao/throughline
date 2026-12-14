@@ -29,25 +29,27 @@
   --tl-font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-html,
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-ui);
-  font-size: 15px;
-  line-height: 24px;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+@layer base {
+  html,
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a {
+    color: var(--color-evergreen);
+    text-underline-offset: 3px;
+  }
 }
 
 ::selection {
   background: var(--color-amber-soft);
   color: var(--color-ink);
-}
-
-a {
-  color: var(--color-evergreen);
-  text-underline-offset: 3px;
 }
 
 :focus-visible {
